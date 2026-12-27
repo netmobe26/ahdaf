@@ -148,6 +148,14 @@ header #pbtn.on{background:var(--soft);border-color:var(--ac)}
 }
 @keyframes slide{from{opacity:0;transform:translateX(40px)}}
 @keyframes wave{50%{transform:rotate(-6deg) translateY(-2px)}}
+#welcome [data-step]{animation:up .4s ease-out}
+body{overflow-x:clip}
+#main{position:relative;touch-action:pan-y pinch-zoom;min-height:65vh}
+#main>.ghost{position:absolute;width:100%;animation:none}
+#main.dragging #fab,#main.dragging>*{animation:none}
+#main.dragging #fab{display:none}
+#main:empty{min-height:0;display:none}
+#wgoogle::before,#gconnect::before{content:"";display:inline-block;width:18px;height:18px;margin-inline-end:8px;vertical-align:-3px;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHBhdGggZmlsbD0iI0VBNDMzNSIgZD0iTTI0IDkuNWMzLjUgMCA2LjYgMS4yMDAgOS4xMDAgMy42MDBsNi44MDAtNi44MDBDMzUuODAwIDIuNDAwIDMwLjMwMCAwIDI0IDAgMTQuNjAwIDAgNi41MDAgNS40MDAgMi42MDAgMTMuMjAwbDcuOTAwIDYuMjAwQzEyLjQwMCAxMy43MDAgMTcuNzAwIDkuNTAwIDI0IDkuNTAweiIvPjxwYXRoIGZpbGw9IiM0Mjg1RjQiIGQ9Ik00NyAyNC41MDBjMC0xLjYwMC0uMS0zLjEwMC0uNC00LjUwMEgyNHY5aDEyLjkwMGMtLjYgMy0yLjMgNS41MDAtNC44MDAgNy4yMDBsNy43MDAgNkM0NC40MDAgMzggNDcgMzEuODAwIDQ3IDI0LjUwMHoiLz48cGF0aCBmaWxsPSIjRkJCQzA1IiBkPSJNMTAuNTAwIDI4LjYwMGExNC41MDAgMTQuNTAwIDAgMCAxIDAtOS4yMDBsLTcuOTAwLTYuMjAwYTI0IDI0IDAgMCAwIDAgMjEuNjAweiIvPjxwYXRoIGZpbGw9IiMzNEE4NTMiIGQ9Ik0yNCA0OGM2LjUwMCAwIDExLjkwMC0yLjEwMCAxNS45MDAtNS44MDBsLTcuNzAwLTZjLTIuMjAwIDEuNTAwLTQuOTAwIDIuMzAwLTguMjAwIDIuMzAwLTYuMzAwIDAtMTEuNjAwLTQuMjAwLTEzLjUtOS45MDBsLTcuOTAwIDYuMjAwQzYuNTAwIDQyLjYwMCAxNC42MDAgNDggMjQgNDh6Ii8+PC9zdmc+) center/contain no-repeat}
 </style>
 </head>
 <body>
@@ -189,7 +197,7 @@ header #pbtn.on{background:var(--soft);border-color:var(--ac)}
   <div class="row"><span data-t="للتواصل"></span><a href="mailto:netmobe26@gmail.com" dir="ltr">netmobe26@gmail.com</a></div>
   <div class="row"><span>Instagram</span><a href="https://www.instagram.com/netmobe26/?hl=ar" target="_blank" rel="noopener" dir="ltr">@netmobe26</a></div>
   <h3 class="rvt">المراجعين ✨</h3>
-  <div class="rvs"><div class="rv" style="--i:0"><svg viewBox="0 0 90 60" width="36" role="img" aria-label="علم الجزائر"><rect width="45" height="60" fill="#006233"/><rect x="45" width="45" height="60" fill="#fff"/><circle cx="45" cy="30" r="15" fill="#d21034"/><circle cx="49" cy="30" r="12" fill="#fff"/><path d="M40 30l16-5-10 13V22l10 13z" fill="#d21034"/></svg><div><b><bdi>marceline</bdi></b><small class="mu">الجزائر</small></div></div><div class="rv" style="--i:1"><svg viewBox="0 0 90 60" width="36" role="img" aria-label="علم السعودية"><rect width="90" height="60" fill="#006c35"/><text x="45" y="30" font-family="Amiri,serif" font-weight="700" font-size="13" direction="rtl" text-anchor="middle" textLength="68" lengthAdjust="spacingAndGlyphs" fill="#fff">لَا إِلٰهَ إِلَّا اللهُ مُحَمَّدٌ رَسُولُ اللهِ</text><path d="M14 43L62 41.6V44.4ZM62 40h2.5v6H62zM64.5 42h8q4 1 3 4-1-2.5-3-2h-8z" fill="#fff"/></svg><div><b><bdi>وليد سليم (البلوة)</bdi></b><small class="mu">السعودية</small></div></div><div class="rv" style="--i:2"><svg viewBox="0 0 90 60" width="36" role="img" aria-label="علم الجزائر"><rect width="45" height="60" fill="#006233"/><rect x="45" width="45" height="60" fill="#fff"/><circle cx="45" cy="30" r="15" fill="#d21034"/><circle cx="49" cy="30" r="12" fill="#fff"/><path d="M40 30l16-5-10 13V22l10 13z" fill="#d21034"/></svg><div><b><bdi>خالد العامري</bdi></b><small class="mu">الجزائر</small></div></div><div class="rv" style="--i:3"><svg viewBox="0 0 90 60" width="36" role="img" aria-label="علم مصر"><rect width="90" height="20" fill="#ce1126"/><rect y="20" width="90" height="20" fill="#fff"/><rect y="40" width="90" height="20" fill="#000"/><path d="M38 24l7 4 7-4-3 12h-8z" fill="#c09300"/></svg><div><b><bdi>lauren</bdi></b><small class="mu">مصر</small></div></div><div class="rv" style="--i:4"><svg viewBox="0 0 90 60" role="img" aria-label="علم سوريا" width="36"><rect width="90" height="20" fill="#007a3d"/><rect y="20" width="90" height="20" fill="#fff"/><rect y="40" width="90" height="20" fill="#000"/><g fill="#ce1126"><path d="M0-6.2 1.8-1.9 6.4-1.9 2.6.9 4 5.4 0 2.6-4 5.4-2.6.9-6.4-1.9-1.8-1.9z" transform="translate(25 30) scale(.8)"/><path d="M0-6.2 1.8-1.9 6.4-1.9 2.6.9 4 5.4 0 2.6-4 5.4-2.6.9-6.4-1.9-1.8-1.9z" transform="translate(45 30) scale(.8)"/><path d="M0-6.2 1.8-1.9 6.4-1.9 2.6.9 4 5.4 0 2.6-4 5.4-2.6.9-6.4-1.9-1.8-1.9z" transform="translate(65 30) scale(.8)"/></g></svg><div><b><bdi>جميل نشوان حسون</bdi></b><small class="mu">سوريا</small></div></div></div>
+  <div class="rvs"><div class="rv" style="--i:0"><svg viewBox="0 0 90 60" width="36" role="img" aria-label="علم الجزائر"><rect width="45" height="60" fill="#006233"/><rect x="45" width="45" height="60" fill="#fff"/><circle cx="45" cy="30" r="15" fill="#d21034"/><circle cx="49" cy="30" r="12" fill="#fff"/><path d="M40 30l16-5-10 13V22l10 13z" fill="#d21034"/></svg><div><b><bdi>Marceline</bdi></b><small class="mu">الجزائر</small></div></div><div class="rv" style="--i:1"><svg viewBox="0 0 90 60" width="36" role="img" aria-label="علم السعودية"><rect width="90" height="60" fill="#006c35"/><text x="45" y="30" font-family="Amiri,serif" font-weight="700" font-size="13" direction="rtl" text-anchor="middle" textLength="68" lengthAdjust="spacingAndGlyphs" fill="#fff">لَا إِلٰهَ إِلَّا اللهُ مُحَمَّدٌ رَسُولُ اللهِ</text><path d="M14 43L62 41.6V44.4ZM62 40h2.5v6H62zM64.5 42h8q4 1 3 4-1-2.5-3-2h-8z" fill="#fff"/></svg><div><b><bdi>وليد سليم (البلوة)</bdi></b><small class="mu">السعودية</small></div></div><div class="rv" style="--i:2"><svg viewBox="0 0 90 60" width="36" role="img" aria-label="علم الجزائر"><rect width="45" height="60" fill="#006233"/><rect x="45" width="45" height="60" fill="#fff"/><circle cx="45" cy="30" r="15" fill="#d21034"/><circle cx="49" cy="30" r="12" fill="#fff"/><path d="M40 30l16-5-10 13V22l10 13z" fill="#d21034"/></svg><div><b><bdi>خالد العامري</bdi></b><small class="mu">الجزائر</small></div></div><div class="rv" style="--i:3"><svg viewBox="0 0 90 60" width="36" role="img" aria-label="علم مصر"><rect width="90" height="20" fill="#ce1126"/><rect y="20" width="90" height="20" fill="#fff"/><rect y="40" width="90" height="20" fill="#000"/><path d="M38 24l7 4 7-4-3 12h-8z" fill="#c09300"/></svg><div><b><bdi>Lauren</bdi></b><small class="mu">مصر</small></div></div><div class="rv" style="--i:4"><svg viewBox="0 0 90 60" role="img" aria-label="علم سوريا" width="36"><rect width="90" height="20" fill="#007a3d"/><rect y="20" width="90" height="20" fill="#fff"/><rect y="40" width="90" height="20" fill="#000"/><g fill="#ce1126"><path d="M0-6.2 1.8-1.9 6.4-1.9 2.6.9 4 5.4 0 2.6-4 5.4-2.6.9-6.4-1.9-1.8-1.9z" transform="translate(25 30) scale(.8)"/><path d="M0-6.2 1.8-1.9 6.4-1.9 2.6.9 4 5.4 0 2.6-4 5.4-2.6.9-6.4-1.9-1.8-1.9z" transform="translate(45 30) scale(.8)"/><path d="M0-6.2 1.8-1.9 6.4-1.9 2.6.9 4 5.4 0 2.6-4 5.4-2.6.9-6.4-1.9-1.8-1.9z" transform="translate(65 30) scale(.8)"/></g></svg><div><b><bdi>جميل نشوان حسون</bdi></b><small class="mu">سوريا</small></div></div><div class="rv" style="--i:5"><svg viewBox="0 0 90 60" width="36" role="img" aria-label="علم السعودية"><rect width="90" height="60" fill="#006c35"/><text x="45" y="30" font-family="Amiri,serif" font-weight="700" font-size="13" direction="rtl" text-anchor="middle" textLength="68" lengthAdjust="spacingAndGlyphs" fill="#fff">لَا إِلٰهَ إِلَّا اللهُ مُحَمَّدٌ رَسُولُ اللهِ</text><path d="M14 43L62 41.6V44.4ZM62 40h2.5v6H62zM64.5 42h8q4 1 3 4-1-2.5-3-2h-8z" fill="#fff"/></svg><div><b><bdi>Dawod Salman</bdi></b><small class="mu">السعودية</small></div></div></div>
 </section>
 <nav id="nav"></nav>
 <div id="toasts"></div>
@@ -198,16 +206,17 @@ header #pbtn.on{background:var(--soft);border-color:var(--ac)}
 <dialog id="dd"></dialog>
 <dialog id="welcome" aria-labelledby="wt">
   <button type="button" id="wlang"></button>
-  <h2 id="wt"></h2>
-  <p class="mu" id="wsub"></p>
-  <ul class="mu" id="wlist"></ul>
-  <label for="wname" id="wnl"></label><input id="wname" maxlength="30" autocomplete="given-name">
-  <label for="wcity" id="wcl"></label><button type="button" class="wide" id="wcity"></button>
-  <button type="button" class="wide main" id="wgo"></button>
-  <button type="button" class="wide" id="wgoogle"></button>
-  <p class="mu" id="wmsg" role="status"></p>
-  <div class="abox"><input type="email" class="wide mail" dir="ltr" placeholder="email@example.com" autocomplete="email"><input type="password" class="wide pass" dir="ltr" placeholder="كلمة المرور (6 أحرف أو أكثر)">
-  <div class="row"><button type="button" data-mail="signUp">إنشاء حساب</button><button type="button" data-mail="signInWithPassword">دخول بالإيميل</button><button type="button" data-mail="reset">نسيت كلمة المرور</button></div><p class="mu amsg" role="status"></p></div>
+  <h2 id="wt"></h2><p class="mu" id="wsub"></p>
+  <div data-step="1"><ul class="mu" id="wlist"></ul><button type="button" class="wide main" id="wnext"></button></div>
+  <div data-step="2">
+    <button type="button" class="wide main" data-mode="old"></button><button type="button" class="wide" data-mode="new"></button>
+    <div class="abox"><input type="email" class="wide mail" dir="ltr" placeholder="email@example.com" autocomplete="email"><input type="password" class="wide pass" dir="ltr">
+      <button type="button" class="wide main" data-mail="signUp"></button><button type="button" class="wide main" data-mail="signInWithPassword"></button><button type="button" class="wide" data-mail="reset"></button><p class="mu amsg" role="status"></p></div>
+    <button type="button" class="wide" id="wgoogle"></button><p class="mu" id="wmsg" role="status"></p>
+    <button type="button" class="wide" id="wskip"></button>
+  </div>
+  <div data-step="3"><label for="wname" id="wnl"></label><input id="wname" maxlength="30" autocomplete="given-name">
+    <label for="wcity" id="wcl"></label><button type="button" class="wide" id="wcity"></button><button type="button" class="wide main" id="wgo"></button></div>
 </dialog>
 <script>
 const DAYS={ar:['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']};
@@ -560,11 +569,31 @@ function nextLeft(){
   return `<div class="mu">${tr('الصلاة التالية')}: <b>${tr(PR[n.p])}</b></div><div class="big"><bdi>${Math.floor(m/3600)}:${two(Math.floor(m/60)%60)}:${two(m%60)}</bdi></div><div class="mu">${tr('باقي (ساعة:دقيقة:ثانية)')}</div>`;
 }
 const cityName=()=>data.city==='gps'&&data.loc?tr('موقعي الحالي'):(CITY[data.city]||CITY.jed)[data.lang==='en'?1:0];
+let heading=null, turn=0;
+function onTurn(e){
+  let h=e.webkitCompassHeading;
+  if(h==null){if(!e.absolute||e.alpha==null)return;h=360-e.alpha}
+  h=(h+(screen.orientation?screen.orientation.angle:0))%360;
+  // يلف من أقصر جهة بدون ما يقفز عند 360
+  turn+=((h-turn)%360+540)%360-180;heading=turn;
+  const a=$('#qarrow');if(!a)return;
+  const d=((a.dataset.q-h)%360+360)%360, ok=d<5||d>355;
+  a.style.transform=`rotate(${a.dataset.q-turn}deg)`;a.style.color=ok?'var(--ok)':'';
+  $('#qmsg').textContent=tr(ok?'أنت الآن باتجاه القبلة ✓':'لف الجوال لين يصير السهم لفوق.');
+}
+document.addEventListener('click',async e=>{
+  if(!e.target.closest('#compass'))return;
+  try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')throw 0;
+    addEventListener('ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation',onTurn);
+    setTimeout(()=>{if(heading===null&&$('#qmsg'))$('#qmsg').textContent=tr('جهازك ما فيه بوصلة أو المتصفح ما يدعمها.')},2000);
+  }catch(x){$('#qmsg').textContent=tr('لازم تسمح للمتصفح يستخدم البوصلة.')}
+});
 function qiblaCard(){
   const c=cityOf(data.city), R=Math.PI/180, la=c[2]*R, d=(39.8262-c[3])*R, k=21.4225*R;
   const q=Math.round((Math.atan2(Math.sin(d),Math.cos(la)*Math.tan(k)-Math.sin(la)*Math.cos(d))/R+360)%360);
   return `<div class="card" style="text-align:center"><b>🕋 ${tr('القبلة')}</b><div class="mu">${tr('الشمال')} ↑</div>
-  <div style="font-size:4rem;line-height:1.2;transform:rotate(${q}deg)">⬆</div><b>${q}°</b><div class="mu">${tr('من الشمال مع عقارب الساعة')}</div></div>`;
+  <div id="qarrow" data-q="${q}" style="font-size:4rem;line-height:1.2;transition:transform .2s linear;transform:rotate(${q-(heading||0)}deg)">⬆</div>
+  <button type="button" id="compass">${tr('فعّل البوصلة')}</button><div class="mu" id="qmsg">${heading===null?'':tr('لف الجوال لين يصير السهم لفوق.')}</div><b>${q}°</b><div class="mu">${tr('من الشمال مع عقارب الساعة')}</div></div>`;
 }
 function prayerPage(){
   const td=iso(new Date()), t=prayers(td,data.city), ok=(data.prayed||{})[td]||[];
@@ -604,15 +633,36 @@ function dropdowns(){
 $('#dd').addEventListener('click',e=>{if(e.target===$('#dd'))$('#dd').close()});
 // التنقل بين الصفحات بالسحب
 let touch=null;
-document.addEventListener('touchstart',e=>{touch=e.touches.length===1&&!e.target.closest('input,dialog,.months')?e.touches[0]:null},{passive:true});
-document.addEventListener('touchend',e=>{
-  if(!touch)return;
-  const dx=e.changedTouches[0].clientX-touch.clientX, dy=e.changedTouches[0].clientY-touch.clientY;touch=null;
-  const all=Object.keys(TABS),i=all.indexOf(tab);
-  if(i<0||adding||editing||Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy))return;
-  const n=all[i+((dx>0)===(data.lang!=='en')?1:-1)];
-  if(n){tab=n;render();scrollTo(0,0)}
+const view=t=>{const old=tab;tab=t;const h=t==='h'?home():t==='c'?calendar():page(t);tab=old;return h};
+const M=$('#main');
+function slide(x,ms){M.style.transition=ms?`transform ${ms}ms ease-out`:'none';M.style.transform=x?`translateX(${x}px)`:''}
+function endDrag(){slide(0);M.querySelector('.ghost')?.remove();M.classList.remove('dragging');touch=null}
+document.addEventListener('touchstart',e=>{
+  if(touch?.busy)return;
+  const p=e.touches[0];
+  touch=e.touches.length===1&&!e.target.closest('input,select,dialog,.months,nav')&&Object.keys(TABS).includes(tab)&&!adding&&!editing?{x:p.clientX,y:p.clientY}:null;
 },{passive:true});
+document.addEventListener('touchmove',e=>{
+  if(!touch||touch.busy)return;
+  const dx=e.touches[0].clientX-touch.x, dy=e.touches[0].clientY-touch.y;
+  if(!touch.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){touch=null;return}if(Math.abs(dx)<12)return;touch.on=true;M.classList.add('dragging')}
+  const all=Object.keys(TABS), dir=dx>0?1:-1, n=all[all.indexOf(tab)+((dx>0)===(data.lang!=='en')?1:-1)];
+  if(dir!==touch.dir){
+    touch.dir=dir;touch.n=n;M.querySelector('.ghost')?.remove();
+    if(n){const g=document.createElement('div');g.className='ghost';g.inert=true;g.innerHTML=view(n);
+      g.style.left=-dir*(M.offsetWidth+16)+'px';g.style.top=Math.max(0,-M.getBoundingClientRect().top)+'px';M.appendChild(g)}
+  }
+  touch.dx=dx;slide(n?dx:dx/4);
+},{passive:true});
+function release(cancel){
+  if(!touch||touch.busy)return;
+  if(!touch.on){touch=null;return}
+  const {n,dir,dx}=touch, go=!cancel&&n&&Math.abs(dx)>Math.min(110,M.offsetWidth*.28);
+  touch.busy=true;slide(go?dir*(M.offsetWidth+16):0,220);
+  setTimeout(()=>{endDrag();if(go){tab=n;render();M.classList.remove('enter');scrollTo(0,0)}},230);
+}
+document.addEventListener('touchend',()=>release(false),{passive:true});
+document.addEventListener('touchcancel',()=>release(true),{passive:true});
 function render(){
   document.body.classList.toggle('dark',!!data.dark);
   const en=data.lang==='en';
@@ -789,13 +839,19 @@ $('#file').onchange=async ev=>{
 const GOOGLE_CLIENT_ID='262034518274-7mkbihi3f44lfbrl8863t69ib22vbeqo.apps.googleusercontent.com';
 let gClient=null, gDone=null, gTok=null, gExp=0, gTimer=null, needAuth=false;
 const gsay=m=>$('#gmsg').textContent=$('#wmsg').textContent=tr(m);
-if(GOOGLE_CLIENT_ID){const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;
+let gLoading=false;
+function loadGoogle(){
+  if(!GOOGLE_CLIENT_ID||gClient||gLoading)return;
+  gLoading=true;const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;
   sc.onload=()=>gClient=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.appdata',
     callback:r=>{if(r.access_token){gTok=r.access_token;gExp=Date.now()+(Number(r.expires_in)||3600)*1000-60000}gDone&&gDone(r.access_token)},error_callback:()=>gsay('ما تم تسجيل الدخول.')});
-  document.head.appendChild(sc)}
+  sc.onerror=()=>{gLoading=false;sc.remove()};
+  document.head.appendChild(sc);
+}
+loadGoogle();
 function withGoogle(job){
   if(!ready)return;
-  if(!gClient)return gsay(GOOGLE_CLIENT_ID?'تعذر الاتصال بجوجل.':'ربط جوجل يحتاج إعداد معرّف العميل أولاً.');
+  if(!gClient){loadGoogle();return gsay(GOOGLE_CLIENT_ID?'تعذر الاتصال بجوجل. تأكد من النت ومانع الإعلانات ثم اضغط مرة ثانية.':'ربط جوجل يحتاج إعداد معرّف العميل أولاً.')}
   gDone=async token=>{
     if(!token)return gsay('ما تم تسجيل الدخول.');
     const api=async(url,opt={})=>{const r=await fetch('https://www.googleapis.com/'+url,{...opt,headers:{Authorization:'Bearer '+token,...opt.headers}});if(!r.ok)throw r.status;return r};
@@ -883,7 +939,7 @@ document.querySelectorAll('[data-mail]').forEach(b=>b.onclick=async()=>{
       await upload();
     }catch(e){auth=null;throw e}
     localStorage.setItem(AKEY,JSON.stringify(auth));asay('تم الدخول.');
-    if(W.open)finishWelcome();else render();
+    if(!W.open)render();else if(b.dataset.mail==='signUp')goStep(3);else finishWelcome();
   }catch(e){asay('ما تم. تأكد من الإيميل وكلمة المرور.')}
 });
 $('#mout').onclick=async()=>{
@@ -900,20 +956,37 @@ async function deleteMail(){
 }
 // ===== شاشة أول دخول =====
 const W=$('#welcome');
+let wstep=1, wmode='';
+function goStep(n,mode=''){wstep=n;wmode=mode;$('#wmsg').textContent='';W.querySelector('.amsg').textContent='';paintWelcome()}
 function paintWelcome(){
-  const en=data.lang==='en', t=(a,b)=>en?b:a;
+  const en=data.lang==='en', t=(a,b)=>en?b:a, q=x=>W.querySelector(x);
   document.documentElement.lang=data.lang;document.documentElement.dir=en?'ltr':'rtl';
-  $('#wt').textContent=t('حياك في أهدافي','Welcome to My Goals');
-  $('#wsub').textContent=t('رتّب أهدافك اليومية والأسبوعية والسنوية في مكان واحد.','Your daily, weekly and yearly goals in one place.');
+  W.querySelectorAll('[data-step]').forEach(x=>x.classList.toggle('hide',Number(x.dataset.step)!==wstep));
+  $('#wt').textContent=[t('السلام عليكم، حياك الله 👋','Hello, welcome 👋'),t('حسابك','Your account'),t('باقي خطوة','One last step')][wstep-1];
+  $('#wsub').textContent=wmode==='linked'?t('تم ربط جوجل. أضف إيميل وكلمة مرور عشان تقدر تدخل بعدين بشكل عادي، أو تخطّى.','Google connected. Add an email and password to sign in normally later, or skip.'):[t('أهلاً فيك في أهدافي، رتّب يومك وأهدافك في مكان واحد.','Welcome to My Goals.'),t('عندك حساب ولا تبي تسوي جديد؟','Do you have an account?'),t('عرّفنا عليك.','Tell us about you.')][wstep-1];
+  $('#wlist').innerHTML=[t('✅ أهداف يومية وأسبوعية وشهرية وسنوية','✅ Daily to yearly goals'),t('🔥 ستريك يومي','🔥 Daily streak'),t('🕌 مواقيت الصلاة والقبلة','🕌 Prayer times and Qibla')].map(x=>`<li>${x}</li>`).join('');
+  $('#wnext').textContent=t('التالي','Next');
+  q('[data-mode=old]').textContent=t('عندي حساب','I have an account');
+  q('[data-mode=new]').textContent=t('حساب جديد','New account');
+  W.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('hide',!!wmode));
+  q('.abox').classList.toggle('hide',!wmode);
+  q('.pass').placeholder=t('كلمة المرور (6 أحرف أو أكثر)','Password (6+ characters)');
+  q('[data-mail=signUp]').textContent=t('إنشاء الحساب','Create account');
+  q('[data-mail=signInWithPassword]').textContent=t('دخول','Sign in');
+  q('[data-mail=reset]').textContent=t('نسيت كلمة المرور','Forgot password');
+  q('[data-mail=signUp]').classList.toggle('hide',wmode==='old');
+  ['signInWithPassword','reset'].forEach(m=>q(`[data-mail=${m}]`).classList.toggle('hide',wmode!=='old'));
+  $('#wgoogle').textContent=wmode==='old'?t('الدخول بجوجل','Sign in with Google'):t('التسجيل بجوجل','Sign up with Google');
+  $('#wgoogle').classList.toggle('hide',!GOOGLE_CLIENT_ID||!wmode||wmode==='linked');
+  $('#wskip').textContent=wmode==='linked'?t('تخطّى','Skip'):wmode?t('رجوع','Back'):t('المتابعة بدون حساب','Continue without an account');
   $('#wnl').textContent=t('وش اسمك؟ (اختياري)','Your name (optional)');
   $('#wcl').textContent=t('مدينتك (لمواقيت الصلاة)','Your city (for prayer times)');
-  $('#wcity').textContent=cityName();
-  $('#wgo').textContent=t('ابدأ','Get started');
-  $('#wgoogle').textContent=t('اربط حساب Google (حفظ تلقائي)','Connect Google (auto-save)');
-  $('#wgoogle').classList.toggle('hide',!GOOGLE_CLIENT_ID);
-  $('#wlist').innerHTML=[t('✅ أهداف يومية وأسبوعية وشهرية وسنوية','✅ Daily to yearly goals'),t('🔥 ستريك يومي','🔥 Daily streak'),t('🕌 مواقيت الصلاة والقبلة','🕌 Prayer times and Qibla')].map(x=>`<li>${x}</li>`).join('');
+  $('#wcity').textContent=cityName();$('#wgo').textContent=t('ابدأ','Get started');
   $('#wlang').textContent=en?'العربية':'English';
 }
+$('#wnext').onclick=()=>goStep(2);
+W.querySelectorAll('[data-mode]').forEach(x=>x.onclick=()=>goStep(2,x.dataset.mode));
+$('#wskip').onclick=()=>wmode&&wmode!=='linked'?goStep(2):goStep(3);
 function finishWelcome(){
   data.name=$('#wname').value.trim()||data.name||'';
   data.seen=true;data.asked=true;save();W.close();render();
@@ -922,11 +995,11 @@ $('#wlang').onclick=()=>{data.lang=data.lang==='en'?'ar':'en';paintWelcome()};
 $('#wgo').onclick=()=>{finishWelcome()};
 $('#wname').onkeydown=e=>{if(e.key==='Enter')$('#wgo').click()};
 $('#wgoogle').onclick=()=>{
-  data.name=$('#wname').value.trim()||data.name||'';
+  const old=wmode==='old';
   enableDrive(async(api,id)=>{
     if(id)restore(await(await api('drive/v3/files/'+id+'?alt=media')).json());
     else await driveSave(api,id);
-    finishWelcome();
+    if(old)finishWelcome();else goStep(2,'linked');
   });
 };
 W.oncancel=e=>e.preventDefault();
@@ -1004,7 +1077,7 @@ $('#delacc').onclick=e=>{
 function maybeWelcome(){
   if(data.seen&&(data.autoDrive||data.asked||!GOOGLE_CLIENT_ID)||W.open)return;
   if(!data.seen&&data.goals.length&&!GOOGLE_CLIENT_ID)return;
-  paintWelcome();W.showModal();
+  wstep=1;wmode='';paintWelcome();W.showModal();
 }
 async function start(){
   render();
