@@ -2477,7 +2477,7 @@
             Object.keys(TABS).includes(tab) &&
             !adding &&
             !editing
-              ? { x: p.clientX, y: p.clientY }
+              ? { x: p.clientX, y: p.clientY, px: p.clientX, pt: e.timeStamp, v: 0 }
               : null;
         },
         { passive: true },
@@ -2488,6 +2488,13 @@
           if (!touch || touch.busy) return;
           const dx = e.touches[0].clientX - touch.x,
             dy = e.touches[0].clientY - touch.y;
+          // سرعة الإصبع (بكسل/ملّي ثانية) عشان السحبة السريعة
+          const step = e.timeStamp - touch.pt;
+          if (step > 0) {
+            touch.v = (e.touches[0].clientX - touch.px) / step;
+            touch.px = e.touches[0].clientX;
+            touch.pt = e.timeStamp;
+          }
           if (!touch.on) {
             if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
               touch = null;
@@ -2519,14 +2526,19 @@
         },
         { passive: true },
       );
-      function release(cancel) {
+      function release(cancel, time) {
         if (!touch || touch.busy) return;
         if (!touch.on) {
           touch = null;
           return;
         }
         const { n, dir, dx } = touch,
-          go = !cancel && n && Math.abs(dx) > Math.min(110, M.offsetWidth * 0.28);
+          // لو وقف الإصبع قبل ما يرتفع ما تنحسب سحبة سريعة
+          speed = time - touch.pt < 100 ? touch.v * dir : 0,
+          far = Math.abs(dx) > Math.min(60, M.offsetWidth * 0.15),
+          flick = speed > 0.4 && Math.abs(dx) > 25,
+          // لو رجّع إصبعه بسرعة يعتبر غيّر رأيه
+          go = !cancel && n && speed > -0.4 && (far || flick);
         touch.busy = true;
         slide(go ? dir * (M.offsetWidth + 16) : 0, 220);
         setTimeout(() => {
@@ -2539,8 +2551,8 @@
           }
         }, 230);
       }
-      document.addEventListener("touchend", () => release(false), { passive: true });
-      document.addEventListener("touchcancel", () => release(true), { passive: true });
+      document.addEventListener("touchend", (e) => release(false, e.timeStamp), { passive: true });
+      document.addEventListener("touchcancel", (e) => release(true, e.timeStamp), { passive: true });
 
       // ===== رسم الصفحة =====
       function render() {
