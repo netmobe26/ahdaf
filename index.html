@@ -178,10 +178,8 @@ body{overflow-x:clip}
   <div data-g="n" class="row"><label for="h12" data-t="نظام الوقت"></label><select id="h12"><option value="1" data-t="12 ساعة"></option><option value="0" data-t="24 ساعة"></option></select></div>
   <div data-g="l" class="row"><span data-t="المظهر واللغة"></span><span><button id="theme" data-t="فاتح / داكن"></button> <button id="lang"></button></span></div>
   <div data-g="a" class="row"><span data-t="النسخ الاحتياطي"></span><span><button id="exp"></button> <button id="imp"></button></span></div>
-  <div data-g="a" class="row"><span data-t="حساب Google"></span><span><span class="mu" id="gstate"></span> <button type="button" id="gconnect" data-t="اربط حساب Google"></button> <button type="button" id="gload" data-t="استرجع من Drive"></button> <button type="button" id="gout" data-t="تسجيل الخروج"></button></span></div>
-  <p data-g="a" class="mu" id="gmsg"></p>
-  <div data-g="a" class="abox"><b>الحساب بالإيميل</b> <input type="email" class="wide mail" dir="ltr" placeholder="email@example.com" autocomplete="email"><input type="password" class="wide pass" dir="ltr" placeholder="كلمة المرور (6 أحرف أو أكثر)">
-  <div class="row"><button type="button" data-mail="signUp">إنشاء حساب</button><button type="button" data-mail="signInWithPassword">دخول بالإيميل</button><button type="button" data-mail="reset">نسيت كلمة المرور</button></div><p class="mu amsg" role="status"></p><button type="button" id="mout">تسجيل خروج الإيميل</button></div>
+    <div data-g="a" class="abox"><b>الحساب بالإيميل</b> <input type="email" class="wide mail" dir="ltr" placeholder="email@example.com" autocomplete="email"><input type="password" class="wide pass" dir="ltr" placeholder="كلمة المرور (6 أحرف أو أكثر)">
+  <div class="row"><button type="button" data-mail="signUp">إنشاء حساب</button><button type="button" data-mail="signInWithPassword">دخول بالإيميل</button><button type="button" data-mail="reset">نسيت كلمة المرور</button></div><p class="mu amsg" role="status"></p><button type="button" id="gconnect">الدخول بجوجل</button> <button type="button" id="mout">تسجيل الخروج</button></div>
   <div data-g="a" class="row"><span data-t="المبرمج"></span><span><button type="button" id="devbtn" data-t="عن المبرمج"></button></span></div>
 
   <div data-g="a" class="row"><span data-t="حذف الحساب"></span><button type="button" class="del" id="delacc" data-t="حذف الحساب"></button></div>
@@ -683,7 +681,6 @@ function render(){
   $('#citybtn').textContent=cityName();if(document.activeElement!==$('#uname'))$('#uname').value=data.name||'';
   const li=data.lang==='en'?1:0;
   $('#method').innerHTML=`<option value="">${tr('تلقائي')} (${METHODS[autoMethod(data.city)][li]})</option>`+Object.entries(METHODS).sort((a,b)=>a[1][li].localeCompare(b[1][li],data.lang)).map(([v,m])=>`<option value="${v}" ${data.method===v?'selected':''}>${m[li]}</option>`).join('');
-  $('#gstate').textContent=tr(data.autoDrive?'الحفظ التلقائي في Drive شغّال':GOOGLE_CLIENT_ID?'غير مربوط':'');$('#gconnect').classList.toggle('hide',!!data.autoDrive);$('#gout').classList.toggle('hide',!data.autoDrive);$('#h1').textContent=data.name?(en?'Hi, ':'هلا ')+data.name:tr('أهدافي');$('#lang').textContent=en?'العربية':'English';
   $('#exp').textContent=tr('حفظ نسخة احتياطية');$('#imp').textContent=tr('استرجاع نسخة');
   $('#status').textContent=tr(!ready?'جاري التحميل...':note||(col?'متزامن مع حسابك':'محفوظ على هذا الجهاز فقط'));
   $('#nav').innerHTML=Object.entries(TABS).map(([t,n])=>`<button data-tab="${t}" class="${t===tab?'on':''}">${tr(n)}</button>`).join('');
@@ -835,85 +832,8 @@ $('#file').onchange=async ev=>{
   catch(e){$('#status').textContent=tr('الملف غير صالح')}
   ev.target.value='';
 };
-// ===== Google Drive =====
-const GOOGLE_CLIENT_ID='262034518274-7mkbihi3f44lfbrl8863t69ib22vbeqo.apps.googleusercontent.com';
-let gClient=null, gDone=null, gTok=null, gExp=0, gTimer=null, needAuth=false;
-const gsay=m=>$('#gmsg').textContent=$('#wmsg').textContent=tr(m);
-let gLoading=false;
-function loadGoogle(){
-  if(!GOOGLE_CLIENT_ID||gClient||gLoading)return;
-  gLoading=true;const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;
-  sc.onload=()=>gClient=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.appdata',
-    callback:r=>{if(r.access_token){gTok=r.access_token;gExp=Date.now()+(Number(r.expires_in)||3600)*1000-60000}gDone&&gDone(r.access_token)},error_callback:()=>gsay('ما تم تسجيل الدخول.')});
-  sc.onerror=()=>{gLoading=false;sc.remove()};
-  document.head.appendChild(sc);
-}
-loadGoogle();
-function withGoogle(job){
-  if(!ready)return;
-  if(!gClient){loadGoogle();return gsay(GOOGLE_CLIENT_ID?'تعذر الاتصال بجوجل. تأكد من النت ومانع الإعلانات ثم اضغط مرة ثانية.':'ربط جوجل يحتاج إعداد معرّف العميل أولاً.')}
-  gDone=async token=>{
-    if(!token)return gsay('ما تم تسجيل الدخول.');
-    const api=async(url,opt={})=>{const r=await fetch('https://www.googleapis.com/'+url,{...opt,headers:{Authorization:'Bearer '+token,...opt.headers}});if(!r.ok)throw r.status;return r};
-    try{
-      const q=await(await api("drive/v3/files?spaces=appDataFolder&q="+encodeURIComponent("name='ahdaf.json'")+"&fields=files(id)")).json();
-      await job(api,q.files[0]&&q.files[0].id);
-    }catch(e){gsay('تعذرت العملية. حاول مرة ثانية.')}
-  };
-  if(gTok&&Date.now()<gExp)gDone(gTok);else gClient.requestAccessToken();
-}
-async function driveSave(api,id){
-  if(!id)id=(await(await api('drive/v3/files',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'ahdaf.json',parents:['appDataFolder']})})).json()).id;
-  await api('upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,loc:undefined})});
-}
-async function autoSave(){
-  if(!data.autoDrive||!ready)return;
-  if(!gTok||Date.now()>=gExp){needAuth=true;return}
-  try{
-    const api=async(url,opt={})=>{const r=await fetch('https://www.googleapis.com/'+url,{...opt,headers:{Authorization:'Bearer '+gTok,...opt.headers}});if(!r.ok)throw r.status;return r};
-    const q=await(await api("drive/v3/files?spaces=appDataFolder&q="+encodeURIComponent("name='ahdaf.json'")+"&fields=files(id)")).json();
-    await driveSave(api,q.files[0]&&q.files[0].id);
-    if(note){note='';render()}
-  }catch(e){note=tr('تعذر الحفظ في Drive. حاول مرة ثانية.');render()}
-}
-const _save=save;
-save=()=>{_save();if(data.autoDrive){clearTimeout(gTimer);gTimer=setTimeout(autoSave,4000)}};
-// أول دخول: يطلب الإذن ثم يفعّل الحفظ التلقائي
-function enableDrive(job){
-  withGoogle(async(api,id)=>{
-    if(job)await job(api,id);else await driveSave(api,id);
-    data.autoDrive=true;_save();
-    gsay('انحفظت النسخة في Drive.');render();
-  });
-}
-$('#gconnect').onclick=()=>enableDrive(async(api,id)=>{
-  if(id)restore(await(await api('drive/v3/files/'+id+'?alt=media')).json());
-  await driveSave(api,id);
-});
-$('#gout').onclick=()=>withGoogle(async(api,id)=>{
-  clearTimeout(gTimer);needAuth=false;
-  // أولاً: احفظ آخر نسخة في Drive (يطلب الدخول لو انتهت الجلسة). إذا فشل ما نمسح شي.
-  await driveSave(api,id);
-  const t=gTok;gTok=null;gExp=0;
-  try{if(t&&window.google&&google.accounts)google.accounts.oauth2.revoke(t,()=>{})}catch(e){}
-  // ثانياً: امسح بيانات هذا الحساب من الجهاز
-  data.goals.slice().forEach(g=>drop(g.id));
-  data={goals:[],dark:data.dark,lang:data.lang,bg:data.bg,fg:data.fg,ac:data.ac,fs:data.fs,h12:data.h12,theme:data.theme,font:data.font,autoDrive:false,asked:false,seen:false};
-  save();note='';
-  gsay('تم تسجيل الخروج ومسح الأهداف من هذا الجهاز. نسختك باقية في Drive.');render();maybeWelcome();
-});
-
-$('#gload').onclick=()=>withGoogle(async(api,id)=>{
-  if(!id)return gsay('ما فيه نسخة محفوظة في Drive.');
-  restore(await(await api('drive/v3/files/'+id+'?alt=media')).json());
-  gsay('انسترجعت النسخة.');
-});
-// لو انتهت الجلسة: أول ضغطة في الصفحة تجدد الإذن ثم تحفظ
-document.addEventListener('click',()=>{
-  if(needAuth&&data.autoDrive&&gClient){needAuth=false;withGoogle(async(api,id)=>{await driveSave(api,id);if(note){note='';render()}})}
-},true);
 // ===== الدخول بالإيميل (Firebase) — عبّي القيمتين من مشروعك =====
-const FB_KEY='', FB_PROJECT='';
+const FB_KEY='AIzaSyAoMTxxSol7TVm9XI4jEyvERkvskW0uav4', FB_PROJECT='ahdaf-263ba';
 const AKEY='ahdaf-auth';
 let auth=JSON.parse(localStorage.getItem(AKEY)||'null'), mTimer=null;
 const asay=m=>document.querySelectorAll('.amsg').forEach(x=>x.textContent=tr(m));
@@ -925,7 +845,7 @@ async function cloud(method,body){
 }
 const upload=()=>cloud('PATCH',{fields:{data:{stringValue:JSON.stringify({...data,loc:undefined})}}});
 const beforeMail=save;
-save=()=>{beforeMail();if(auth){clearTimeout(mTimer);mTimer=setTimeout(()=>upload().catch(()=>asay('تعذر الحفظ في حسابك.')),4000)}};
+save=()=>{data.updated=Date.now();beforeMail();if(auth){clearTimeout(mTimer);mTimer=setTimeout(()=>upload().catch(()=>asay('تعذر الحفظ في حسابك.')),4000)}};
 document.querySelectorAll('[data-mail]').forEach(b=>b.onclick=async()=>{
   if(!FB_KEY||!FB_PROJECT)return asay('الدخول بالإيميل يحتاج إعداد Firebase أولاً.');
   if(!ready)return;
@@ -945,7 +865,7 @@ document.querySelectorAll('[data-mail]').forEach(b=>b.onclick=async()=>{
 $('#mout').onclick=async()=>{
   if(!auth)return asay('ما فيه حساب إيميل مسجل.');
   try{clearTimeout(mTimer);await upload()}catch(e){return asay('تعذر الحفظ، ما تم الخروج.')}
-  auth=null;localStorage.removeItem(AKEY);
+  auth=null;localStorage.removeItem(AKEY);if(fbAuth)fbMod.signOut(fbAuth);
   data.goals.slice().forEach(g=>drop(g.id));data={goals:[],dark:data.dark,lang:data.lang};save();render();asay('تم تسجيل الخروج.');maybeWelcome();
 };
 async function deleteMail(){
@@ -954,6 +874,37 @@ async function deleteMail(){
   if(r)await post('https://identitytoolkit.googleapis.com/v1/accounts:delete',{idToken:r.token});
   auth=null;clearTimeout(mTimer);localStorage.removeItem(AKEY);
 }
+// دخول جوجل عن طريق Firebase
+let fbAuth=null, fbMod=null;
+const SDK='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+const loadFb=()=>Promise.all([import(SDK+'app.js'),import(SDK+'auth.js')]).then(([app,m])=>{fbMod=m;fbAuth=m.getAuth(app.initializeApp({apiKey:FB_KEY,authDomain:FB_PROJECT+'.firebaseapp.com',projectId:FB_PROJECT}))}).catch(()=>{});
+loadFb();
+const say=m=>{asay(m);$('#wmsg').textContent=tr(m)};
+async function googleSignIn(){
+  if(!ready)return false;
+  if(!fbAuth){loadFb();say('جوجل لسه يحمّل. تأكد من النت واضغط مرة ثانية.');return false}
+  try{
+    const u=(await fbMod.signInWithPopup(fbAuth,new fbMod.GoogleAuthProvider())).user;
+    auth={uid:u.uid,refresh:u.refreshToken,email:u.email};
+    try{
+      const old=await cloud('GET');if(old)restore(JSON.parse(old.doc.fields.data.stringValue));
+      await upload();
+    }catch(e){auth=null;throw e}
+    localStorage.setItem(AKEY,JSON.stringify(auth));say('تم الدخول.');return {isNew:u.metadata.creationTime===u.metadata.lastSignInTime};
+  }catch(e){say('ما تم تسجيل الدخول.');return false}
+}
+$('#gconnect').onclick=async()=>{if(await googleSignIn())render()};
+// عند فتح التطبيق: ناخذ نسخة السحابة لو كانت أحدث
+let pulled=false;
+async function pull(){
+  if(pulled||!auth||!ready)return;pulled=true;
+  try{
+    const r=await cloud('GET');if(!r)return;
+    const c=JSON.parse(r.doc.fields.data.stringValue);
+    if((c.updated||0)>(data.updated||0)){data.goals.slice().forEach(g=>drop(g.id));restore(c)}
+  }catch(e){pulled=false}
+}
+setInterval(pull,2000);
 // ===== شاشة أول دخول =====
 const W=$('#welcome');
 let wstep=1, wmode='';
@@ -977,7 +928,7 @@ function paintWelcome(){
   q('[data-mail=signUp]').classList.toggle('hide',wmode==='old');
   ['signInWithPassword','reset'].forEach(m=>q(`[data-mail=${m}]`).classList.toggle('hide',wmode!=='old'));
   $('#wgoogle').textContent=wmode==='old'?t('الدخول بجوجل','Sign in with Google'):t('التسجيل بجوجل','Sign up with Google');
-  $('#wgoogle').classList.toggle('hide',!GOOGLE_CLIENT_ID||!wmode||wmode==='linked');
+  $('#wgoogle').classList.toggle('hide',!wmode);
   $('#wskip').textContent=wmode==='linked'?t('تخطّى','Skip'):wmode?t('رجوع','Back'):t('المتابعة بدون حساب','Continue without an account');
   $('#wnl').textContent=t('وش اسمك؟ (اختياري)','Your name (optional)');
   $('#wcl').textContent=t('مدينتك (لمواقيت الصلاة)','Your city (for prayer times)');
@@ -994,13 +945,9 @@ function finishWelcome(){
 $('#wlang').onclick=()=>{data.lang=data.lang==='en'?'ar':'en';paintWelcome()};
 $('#wgo').onclick=()=>{finishWelcome()};
 $('#wname').onkeydown=e=>{if(e.key==='Enter')$('#wgo').click()};
-$('#wgoogle').onclick=()=>{
-  const old=wmode==='old';
-  enableDrive(async(api,id)=>{
-    if(id)restore(await(await api('drive/v3/files/'+id+'?alt=media')).json());
-    else await driveSave(api,id);
-    if(old)finishWelcome();else goStep(2,'linked');
-  });
+$('#wgoogle').onclick=async()=>{
+  const r=await googleSignIn();if(!r)return;
+  if(r.isNew)goStep(3);else finishWelcome();
 };
 W.oncancel=e=>e.preventDefault();
 // ===== اختيار الدولة ثم المدينة =====
@@ -1057,26 +1004,19 @@ $('#plist').onclick=e=>{
 // ===== حذف الحساب =====
 async function wipe(){
   await deleteMail();
-  clearTimeout(gTimer);await queue;
+  await queue;
   if(col)for(const g of data.goals)await col.doc(g.id).delete();
-  data.autoDrive=false;save=()=>{};
+  save=()=>{};
   localStorage.removeItem(KEY);location.reload();
 }
 $('#delacc').onclick=e=>{
   if(!ready)return;
   const b=e.currentTarget;
   if(!b.dataset.sure){b.dataset.sure=1;b.textContent=tr('اضغط للتأكيد');setTimeout(()=>{delete b.dataset.sure;b.textContent=tr('حذف الحساب')},5000);return}
-  if(!data.autoDrive)return wipe().catch(fail);
-  withGoogle(async(api,id)=>{
-    clearTimeout(gTimer);
-    if(id)await api('drive/v3/files/'+id,{method:'DELETE'});
-    try{google.accounts.oauth2.revoke(gTok,()=>{})}catch(x){}
-    await wipe();
-  });
+  wipe().catch(()=>{$('#status').textContent=tr('تعذر الحذف. سجّل الدخول من جديد وحاول.')});
 };
 function maybeWelcome(){
-  if(data.seen&&(data.autoDrive||data.asked||!GOOGLE_CLIENT_ID)||W.open)return;
-  if(!data.seen&&data.goals.length&&!GOOGLE_CLIENT_ID)return;
+  if(data.seen||W.open)return;
   wstep=1;wmode='';paintWelcome();W.showModal();
 }
 async function start(){
