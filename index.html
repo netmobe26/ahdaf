@@ -336,7 +336,7 @@
         right: 0;
         margin: 0;
         z-index: 15;
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: repeat(4, 1fr);
         background: var(--card);
         border: 0;
         border-top: 1px solid var(--line);
@@ -403,9 +403,9 @@
         font-weight: 700;
       }
       nav {
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: repeat(4, 1fr);
       }
-      header #gear {
+      header #menubtn {
         width: 44px;
         height: 44px;
         padding: 0;
@@ -413,7 +413,7 @@
         place-items: center;
         border-radius: 50%;
       }
-      header #gear.on {
+      header #menubtn.on {
         background: var(--ac);
         color: var(--on);
       }
@@ -450,7 +450,8 @@
         .enter .ring {
           animation: pop 0.5s ease-out backwards;
         }
-        .card.won {
+        .card.won,
+      .task.won {
           animation: pop 0.5s ease-out;
         }
         .toast {
@@ -567,8 +568,9 @@
         word-break: break-all;
       }
       nav {
-        grid-template-columns: repeat(6, 1fr) !important;
+        grid-template-columns: repeat(4, 1fr) !important;
       }
+      header #cbtn,
       header #pbtn {
         width: 44px;
         height: 44px;
@@ -576,6 +578,7 @@
         border-radius: 50%;
         font-size: 1.2rem;
       }
+      header #cbtn.on,
       header #pbtn.on {
         background: var(--soft);
         border-color: var(--ac);
@@ -809,6 +812,89 @@
       .wrap {
         overflow-x: clip;
       }
+      #drawer {
+        position: fixed;
+        inset: 0 auto 0 0;
+        margin: 0;
+        width: min(280px, 80vw);
+        height: 100%;
+        max-height: 100%;
+        padding: calc(24px + env(safe-area-inset-top, 0px)) 12px;
+        border: 0;
+        border-right: 1px solid var(--line);
+        background: var(--card);
+        color: var(--tx);
+      }
+      #drawer::backdrop { background: #0006; }
+      #drawer button { width: 100%; text-align: start; }
+      @media (prefers-reduced-motion: no-preference) {
+        #drawer[open] { animation: fromleft 0.25s ease-out; }
+      }
+      @keyframes fromleft { from { transform: translateX(-100%); } }
+      #drawer summary { padding: 10px 14px; cursor: pointer; font-weight: 600; }
+      #drawer details button { margin-top: 6px; }
+      #catdlg { width: min(340px, calc(100% - 24px)); padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--tx); }
+      #catdlg::backdrop { background: #0006; }
+      #catlist { max-height: 45vh; overflow-y: auto; margin: 10px 0; }
+      #catlist .row { padding: 6px 0; border-bottom: 1px solid var(--line); }
+      #catclose { width: 100%; margin-top: 10px; }
+      .card.group { padding: 6px 12px; }
+      .group h3 { margin: 4px 0; font-size: 0.87rem; color: var(--ac); }
+      .task { border-top: 1px solid var(--line); padding: 4px 0; }
+      .task:first-child { border-top: 0; }
+      body[data-ct="l"] .card { --tx: #14211e; --mu: #4d5c57; color: var(--tx); }
+      body[data-ct="d"] .card { --tx: #eef4f2; --mu: #b4c4bf; color: var(--tx); }
+      #xbg, #xbg i { position: fixed; inset: 0; pointer-events: none; }
+      #xbg { z-index: -1; }
+      #ximg { background-size: cover; background-position: center; }
+      body[data-tick="square"] .task .tick { border-radius: 6px; }
+      body[data-tick="heart"] .task .tick { border: 0; border-radius: 0; background: none; color: var(--mu); font-size: 1.6rem; }
+      body[data-tick="heart"] .task .tick::before { content: "♡"; }
+      body[data-tick="heart"] .task.done .tick { font-size: 0; color: #e0355a; }
+      body[data-tick="heart"] .task.done .tick::before { content: "♥"; font-size: 1.8rem; }
+      #xset .row { margin: 8px 0; }
+      #xset input[type="file"] { max-width: 180px; }
+      .xgrip { touch-action: none; cursor: grab; }
+      #pcity { text-align: center; border: 2px solid var(--ac); }
+      #pcity .pname { font-size: 2rem; font-weight: 700; color: var(--ac); margin: 4px 0 10px; }
+      .task .dots { flex: none; width: 32px; padding: 0; border: 0; background: none; color: var(--mu); font-size: 1.3rem; }
+      .task .line { display: flex; align-items: center; gap: 8px; }
+      .task .tick { flex: none; width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid var(--mu); background: none; }
+      .task.done .tick { background: var(--ok); border-color: var(--ok); color: var(--card); }
+      .task .tname { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border: 0; background: none; color: inherit; text-align: start; }
+      .task .ttl { font-weight: 600; overflow-wrap: anywhere; }
+      .task .tname .mu { flex: 0 1 auto; text-align: end; font-size: 0.8rem; }
+      .task.done .ttl { text-decoration: line-through; color: var(--mu); }
+      .task .bar { height: 3px; margin: 0; }
+      .task .more { flex-wrap: wrap; padding: 6px 0; }
+      #stabs { flex-wrap: wrap; }
+      .card.done { background: var(--soft); }
+      .card.done .ttl { text-decoration: line-through; color: var(--mu); }
+      #emo { width: min(420px, calc(100% - 24px)); height: min(600px, calc(100dvh - 24px)); max-height: none; padding: 10px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--tx); overflow: hidden; }
+      #emo[open] { display: flex; flex-direction: column; }
+      #emo::backdrop { background: #0006; }
+      #emo .row { gap: 4px; }
+      .elabel { margin: 8px 0 2px; font-size: 0.8rem; color: var(--mu); }
+      #etones, #ecats { flex-wrap: nowrap; overflow-x: auto; flex: none; }
+      #etones button, #ecats button { flex: 1 1 0; min-width: 0; padding: 2px 0; }
+      #ecats button.on { background: var(--soft); border-color: var(--ac); }
+      #egrid { flex: 1; min-height: 0; overflow-y: auto; position: relative; margin-top: 8px; border-top: 1px solid var(--line); }
+      #egrid h4 { margin: 10px 4px 4px; font-size: 0.9rem; color: var(--ac); }
+      #egrid .eg { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 2px; }
+      #egrid button { padding: 0; border: 0; font-size: 1.6rem; }
+      .sep { display: flex; align-items: center; gap: 10px; margin: 6px 0 12px; color: var(--ok); font-weight: 700; }
+      .sep::before, .sep::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+      #drawer[open] { display: flex; flex-direction: column; overflow-y: auto; }
+      #drawer details { flex: none; }
+      #drawer .about { margin-top: auto; flex: none; }
+      @media (prefers-reduced-motion: no-preference) {
+        #drawer details[open] > button { animation: dropdown 0.3s ease-out backwards; }
+        #drawer details[open] > button:nth-of-type(2) { animation-delay: 0.05s; }
+        #drawer details[open] > button:nth-of-type(3) { animation-delay: 0.1s; }
+        #drawer details[open] > button:nth-of-type(4) { animation-delay: 0.15s; }
+        #drawer details[open] > button:nth-of-type(5) { animation-delay: 0.2s; }
+      }
+      @keyframes dropdown { from { opacity: 0; transform: translateY(-14px); } }
     </style>
   </head>
   <body>
@@ -817,35 +903,36 @@
         <h1 id="h1"></h1>
         <div class="row">
           <button type="button" id="badge"></button
+          ><button type="button" id="cbtn" data-al="التقويم">📅</button
           ><button type="button" id="pbtn" aria-label="مواقيت الصلاة / Prayer times">🕌</button
-          ><button type="button" id="gear" aria-label="الإعدادات / Settings">
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="3" />
-              <path
-                d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"
-              />
-            </svg>
-          </button>
+          ><button type="button" id="menubtn" aria-haspopup="dialog">☰</button>
         </div>
       </header>
+      <dialog id="catdlg">
+        <b data-t="التصنيفات"></b>
+        <div id="catlist"></div>
+        <div class="row"><input id="catname" class="grow" maxlength="20" data-ph="تصنيف جديد" /><button type="button" id="catadd" class="main" data-t="إضافة"></button></div>
+        <button type="button" id="catclose" data-t="إغلاق"></button>
+      </dialog>
+      <dialog id="emo">
+        <div class="row"><button type="button" data-x data-t="إغلاق"></button><button type="button" data-none data-t="بدون إيموجي"></button></div>
+        <div class="elabel" data-t="لون البشرة (يغيّر شكل الإيموجي)"></div>
+        <div id="etones" class="row"></div>
+        <div class="elabel" data-t="اختصارات الأقسام (تنقلك للقسم)"></div>
+        <div id="ecats" class="row"></div>
+        <div id="egrid"></div>
+      </dialog>
+      <dialog id="drawer">
+        <button type="button" data-go="y">🗓️ <span data-t="المهام السنوية"></span></button>
+        <button type="button" data-go="n90">🔥 <span data-t="تحدي التسعين يوم"></span></button>
+        <details><summary>⚙️ <span data-t="الإعدادات"></span></summary><button type="button" data-open="g" data-t="اللغة"></button><button type="button" data-open="a" data-t="الحساب"></button><button type="button" data-open="l" data-t="المظهر"></button><button type="button" data-open="t" data-t="التوقيت"></button><button type="button" data-open="n" data-t="الصلاة"></button></details>
+        <button type="button" class="about" data-open="dev">👨‍💻 <span data-t="عن المبرمج"></span></button>
+      </dialog>
       <p class="mu" id="status"></p>
       <main id="main"></main>
       <section id="settings" class="card hide">
-        <div id="stabs">
-          <button type="button" data-sg="a" data-t="الحساب"></button
-          ><button type="button" data-sg="l" data-t="المظهر"></button
-          ><button type="button" data-sg="n" data-t="الصلاة والتنبيه"></button>
-        </div>
+        <div id="stabs"><button type="button" data-sg="g" data-t="اللغة"></button><button type="button" data-sg="a" data-t="الحساب"></button><button type="button" data-sg="l" data-t="المظهر"></button><button type="button" data-sg="t" data-t="التوقيت"></button><button type="button" data-sg="n" data-t="الصلاة"></button></div>
+        <div data-g="g" class="row"><span data-t="اللغة"></span><button type="button" id="lang"></button></div>
         <div data-g="l" class="row"><span data-t="الثيم"></span><span id="themes"></span></div>
         <div data-g="l" class="row">
           <label for="font" data-t="نوع الخط"></label
@@ -902,7 +989,13 @@
           <label for="fs" data-t="حجم الخط"></label
           ><input type="range" id="fs" min="13" max="22" step="1" />
         </div>
+        <div data-g="t" class="row" style="justify-content:space-between">
+          <span id="xclabel"></span><b id="xclock" style="font-size:1.6rem"></b>
+        </div>
         <div data-g="n" class="row">
+          <label for="xsnd" id="xslabel"></label><select id="xsnd"></select>
+        </div>
+        <div data-g="t" class="row">
           <label for="h12" data-t="نظام الوقت"></label
           ><select id="h12">
             <option value="1" data-t="12 ساعة"></option>
@@ -910,17 +1003,17 @@
           </select>
         </div>
         <div data-g="l" class="row">
-          <span data-t="المظهر واللغة"></span
+          <span data-t="المظهر"></span
           ><span
-            ><button id="theme" data-t="فاتح / داكن"></button> <button id="lang"></button
-          ></span>
+            ><button id="theme" data-t="فاتح / داكن"></button> </span
+          >
         </div>
         <div data-g="a" class="row">
           <span data-t="النسخ الاحتياطي"></span
           ><span><button id="exp"></button> <button id="imp"></button></span>
         </div>
         <div data-g="a" class="abox">
-          <b>الحساب بالإيميل</b>
+          <b data-t="الحساب بالإيميل">الحساب بالإيميل</b>
           <input
             type="email"
             class="wide mail"
@@ -931,34 +1024,31 @@
             type="password"
             class="wide pass"
             dir="ltr"
+            data-ph="كلمة المرور (6 أحرف أو أكثر)"
             placeholder="كلمة المرور (6 أحرف أو أكثر)"
           />
           <div class="row">
-            <button type="button" data-mail="signUp">إنشاء حساب</button
-            ><button type="button" data-mail="signInWithPassword">دخول بالإيميل</button
-            ><button type="button" data-mail="reset">نسيت كلمة المرور</button>
+            <button type="button" data-mail="signUp" data-t="إنشاء حساب">إنشاء حساب</button
+            ><button type="button" data-mail="signInWithPassword" data-t="دخول بالإيميل">دخول بالإيميل</button
+            ><button type="button" data-mail="reset" data-t="نسيت كلمة المرور">نسيت كلمة المرور</button>
           </div>
           <p class="mu amsg" role="status"></p>
-          <button type="button" id="gconnect">الدخول بجوجل</button>
-          <button type="button" id="mout">تسجيل الخروج</button>
+          <button type="button" id="gconnect" data-t="الدخول بجوجل">الدخول بجوجل</button>
+          <button type="button" id="mout" data-t="تسجيل الخروج">تسجيل الخروج</button>
         </div>
-        <div data-g="a" class="row">
-          <span data-t="المبرمج"></span
-          ><span><button type="button" id="devbtn" data-t="عن المبرمج"></button></span>
-        </div>
-
         <div data-g="a" class="row">
           <span data-t="حذف الحساب"></span
           ><button type="button" class="del" id="delacc" data-t="حذف الحساب"></button>
         </div>
         <input type="file" id="file" accept=".json" class="hide" />
+      <div data-g="l" id="xset" class="hide"></div>
       </section>
       <section id="dev" class="card hide">
         <button type="button" id="devback" data-t="رجوع"></button>
         <h2 class="dname">محمد العبوش</h2>
         <p class="nick" dir="ltr">Nickname: <b>netmobe26</b></p>
         <p class="mu" data-t="مبرمج تطبيق أهدافي"></p>
-        <svg class="flag" viewBox="0 0 90 60" role="img" aria-label="علم سوريا" width="56">
+        <svg class="flag" viewBox="0 0 90 60" role="img" aria-label="علم سوريا" data-al="علم سوريا" width="56">
           <rect width="90" height="20" fill="#007a3d" />
           <rect y="20" width="90" height="20" fill="#fff" />
           <rect y="40" width="90" height="20" fill="#000" />
@@ -992,10 +1082,10 @@
             >@netmobe26</a
           >
         </div>
-        <h3 class="rvt">المراجعين ✨</h3>
+        <h3 class="rvt" data-t="المراجعين ✨">المراجعين ✨</h3>
         <div class="rvs">
           <div class="rv" style="--i: 0">
-            <svg viewBox="0 0 90 60" width="36" role="img" aria-label="علم الجزائر">
+            <svg viewBox="0 0 90 60" width="36" role="img" aria-label="علم الجزائر" data-al="علم الجزائر">
               <rect width="45" height="60" fill="#006233" />
               <rect x="45" width="45" height="60" fill="#fff" />
               <circle cx="45" cy="30" r="15" fill="#d21034" />
@@ -1004,11 +1094,11 @@
             </svg>
             <div>
               <b><bdi>Marceline</bdi></b
-              ><small class="mu">الجزائر</small>
+              ><small class="mu" data-t="الجزائر">الجزائر</small>
             </div>
           </div>
           <div class="rv" style="--i: 1">
-            <svg viewBox="0 0 90 60" width="36" role="img" aria-label="علم السعودية">
+            <svg viewBox="0 0 90 60" width="36" role="img" aria-label="علم السعودية" data-al="علم السعودية">
               <rect width="90" height="60" fill="#006c35" />
               <text
                 x="45"
@@ -1031,11 +1121,11 @@
             </svg>
             <div>
               <b><bdi>وليد سليم (البلوة)</bdi></b
-              ><small class="mu">السعودية</small>
+              ><small class="mu" data-t="السعودية">السعودية</small>
             </div>
           </div>
           <div class="rv" style="--i: 2">
-            <svg viewBox="0 0 90 60" width="36" role="img" aria-label="علم الجزائر">
+            <svg viewBox="0 0 90 60" width="36" role="img" aria-label="علم الجزائر" data-al="علم الجزائر">
               <rect width="45" height="60" fill="#006233" />
               <rect x="45" width="45" height="60" fill="#fff" />
               <circle cx="45" cy="30" r="15" fill="#d21034" />
@@ -1044,11 +1134,11 @@
             </svg>
             <div>
               <b><bdi>خالد العامري</bdi></b
-              ><small class="mu">الجزائر</small>
+              ><small class="mu" data-t="الجزائر">الجزائر</small>
             </div>
           </div>
           <div class="rv" style="--i: 3">
-            <svg viewBox="0 0 90 60" width="36" role="img" aria-label="علم مصر">
+            <svg viewBox="0 0 90 60" width="36" role="img" aria-label="علم مصر" data-al="علم مصر">
               <rect width="90" height="20" fill="#ce1126" />
               <rect y="20" width="90" height="20" fill="#fff" />
               <rect y="40" width="90" height="20" fill="#000" />
@@ -1056,11 +1146,11 @@
             </svg>
             <div>
               <b><bdi>Lauren</bdi></b
-              ><small class="mu">مصر</small>
+              ><small class="mu" data-t="مصر">مصر</small>
             </div>
           </div>
           <div class="rv" style="--i: 4">
-            <svg viewBox="0 0 90 60" role="img" aria-label="علم سوريا" width="36">
+            <svg viewBox="0 0 90 60" role="img" aria-label="علم سوريا" data-al="علم سوريا" width="36">
               <rect width="90" height="20" fill="#007a3d" />
               <rect y="20" width="90" height="20" fill="#fff" />
               <rect y="40" width="90" height="20" fill="#000" />
@@ -1081,11 +1171,11 @@
             </svg>
             <div>
               <b><bdi>جميل نشوان حسون</bdi></b
-              ><small class="mu">سوريا</small>
+              ><small class="mu" data-t="سوريا">سوريا</small>
             </div>
           </div>
           <div class="rv" style="--i: 5">
-            <svg viewBox="0 0 90 60" width="36" role="img" aria-label="علم السعودية">
+            <svg viewBox="0 0 90 60" width="36" role="img" aria-label="علم السعودية" data-al="علم السعودية">
               <rect width="90" height="60" fill="#006c35" />
               <text
                 x="45"
@@ -1108,7 +1198,7 @@
             </svg>
             <div>
               <b><bdi>Dawod Salman</bdi></b
-              ><small class="mu">السعودية</small>
+              ><small class="mu" data-t="السعودية">السعودية</small>
             </div>
           </div>
         </div>
@@ -1159,6 +1249,7 @@
         ><button type="button" class="wide main" id="wgo"></button>
       </div>
     </dialog>
+    <div id="xbg" aria-hidden="true"><i id="xgrad"></i><i id="ximg"></i><i id="xpat"></i></div>
     <script>
       // ===== الثوابت: الأيام والمدن وطرق حساب الصلاة =====
       const DAYS = {
@@ -1297,12 +1388,18 @@
       const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       const KEY = "goals2027",
         $ = (s) => document.querySelector(s);
+      // تصنيفات المستخدم (أو الافتراضية إذا ما عدّلها)
+      let openTask = "";
+      const cats = () => (data.cats && data.cats.length ? data.cats : CATS);
+      const catOptions = (sel) =>
+        [...new Set(sel ? [...cats(), sel] : cats())]
+          .sort((a, b) => tr(a).localeCompare(tr(b), data.lang))
+          .map((c) => `<option value="${esc(c)}" ${sel === c ? "selected" : ""}>${esc(tr(c))}</option>`)
+          .join("");
       const TABS = {
-        d: "الرئيسية",
+        d: "اليومية",
         w: "الأسبوعية",
         m: "الشهرية",
-        y: "السنوية",
-        c: "التقويم",
         h: "الملخص",
       };
       const CATS = ["عام", "دين", "صحة ورياضة", "عمل", "دراسة", "مال", "عائلة", "تطوير الذات"];
@@ -1320,7 +1417,8 @@
         "نوفمبر",
         "ديسمبر",
       ];
-      let devOpen = false;
+      let devOpen = false,
+        devFrom = "d";
       let data = { goals: [], dark: true, lang: "ar" },
         col = null,
         ready = false,
@@ -1458,6 +1556,10 @@
         اليومية: "Daily",
         الأسبوعية: "Weekly",
         السنوية: "Yearly",
+        "المهام السنوية": "Yearly goals",
+        "تحدي التسعين يوم": "90-day challenge",
+        التصنيفات: "Categories",
+        "تصنيف جديد": "New category",
         عام: "General",
         دين: "Faith",
         "صحة ورياضة": "Health & sport",
@@ -1534,8 +1636,28 @@
         "ما تقدر تضيف في تاريخ سابق": "You cannot add to a past date",
         "خلص مهمة يومية وحدة على الأقل عشان يزيد الستريك.":
           "Finish at least one daily task to grow the streak.",
-        "إذا مرت 24 ساعة من آخر إنجاز بدون إنجاز جديد، يرجع صفر.":
-          "It resets if 24 hours pass after your last completion with no new one.",
+        "يستمر إذا أنجزت خلال 24 ساعة من آخر إنجاز، أو في أي وقت من اليوم التالي.":
+          "It continues if you finish within 24 hours of your last completion, or any time the next day.",
+      });
+      Object.assign(EN, {"رمضان مبارك، اليوم": "Ramadan Mubarak, day", "باقي على رمضان": "Days until Ramadan:", "اليوم استراحة، الستريك محفوظ": "Rest day, your streak is safe", "استخدمت تجميد هذا الأسبوع": "You used this week's freeze", "عندك تجميد واحد هذا الأسبوع": "You have one freeze this week", "يوم متتالي": "day streak", "ممتاز! حافظت على الستريك اليوم.": "Great! You kept your streak today.", "أنجز مهمة يومية وحدة اليوم وحافظ على الستريك.": "Finish one daily task today to keep your streak.", "الشهر السابق": "Previous month", "الشهر التالي": "Next month", "رمضان": "Ramadan", "عيد الفطر": "Eid al-Fitr", "يوم عرفة": "Day of Arafah", "عيد الأضحى": "Eid al-Adha", "عاشوراء": "Ashura", "درجة من الشمال مع عقارب الساعة": "degrees clockwise from north", "الحساب بالإيميل": "Email account", "كلمة المرور (6 أحرف أو أكثر)": "Password (6+ characters)", "إنشاء حساب": "Create account", "دخول بالإيميل": "Sign in with email", "نسيت كلمة المرور": "Forgot password", "الدخول بجوجل": "Sign in with Google", "تسجيل الخروج": "Sign out", "تعذر الحفظ في حسابك.": "Couldn't save to your account.", "الدخول بالإيميل يحتاج إعداد Firebase أولاً.": "Email sign-in needs Firebase to be set up first.", "أرسلنا رابط التغيير على إيميلك.": "We emailed you a reset link.", "تم الدخول.": "Signed in.", "ما تم. تأكد من الإيميل وكلمة المرور.": "That didn't work. Check your email and password.", "ما فيه حساب إيميل مسجل.": "No email account is signed in.", "تعذر الحفظ، ما تم الخروج.": "Couldn't save, so you're still signed in.", "تم تسجيل الخروج.": "Signed out.", "جوجل لسه يحمّل. تأكد من النت واضغط مرة ثانية.": "Google is still loading. Check your connection and tap again.", "ما تم تسجيل الدخول.": "Sign-in failed.", "تعذر الحذف. سجّل الدخول من جديد وحاول.": "Couldn't delete. Sign in again and retry.", "متزامن مع حسابك": "Synced with your account", "محفوظ على هذا الجهاز فقط": "Saved on this device only", "أهدافي": "My Goals", "المراجعين ✨": "Reviewers ✨", "الجزائر": "Algeria", "السعودية": "Saudi Arabia", "مصر": "Egypt", "سوريا": "Syria", "علم سوريا": "Flag of Syria", "علم الجزائر": "Flag of Algeria", "علم السعودية": "Flag of Saudi Arabia", "الإعدادات": "Settings", "القائمة": "Menu"});
+      Object.assign(EN, {"اللغة": "Language", "التوقيت": "Time", "الصلاة": "Prayer", "المظهر": "Appearance", "اليومية": "Daily", "إيموجي": "Emoji", "إغلاق": "Close", "بدون إيموجي": "No emoji"});
+      Object.assign(EN, {
+        منجز: "Completed",
+        خيارات: "Options",
+        "المدينة المختارة": "Selected city",
+        "تغيير المدينة": "Change city",
+        "كرّر في أيام (اختياري)": "Repeat on days (optional)",
+        "لون البشرة (يغيّر شكل الإيموجي)": "Skin tone (changes the emoji)",
+        "اختصارات الأقسام (تنقلك للقسم)": "Shortcuts (jump to a section)",
+        "الوجوه والمشاعر": "Smileys",
+        "الأشخاص واليدين": "People & hands",
+        "الحيوانات والطبيعة": "Animals & nature",
+        "الأكل والشرب": "Food & drink",
+        "السفر والأماكن": "Travel & places",
+        الأنشطة: "Activities",
+        الأشياء: "Objects",
+        الرموز: "Symbols",
+        الأعلام: "Flags",
       });
       const tr = (s) => (data.lang === "en" ? EN[s] || s : s);
 
@@ -1590,9 +1712,10 @@
         day = clamp(iso(new Date())),
         editing = null,
         adding = false,
-        sumMode = "w";
+        sumMode = "w",
+        sumDay = "";
 
-      const keyOf = (t) =>
+      const keyOf = (t, day = window.curDay()) =>
         t === "d"
           ? day
           : t === "w"
@@ -1600,6 +1723,7 @@
             : t === "m"
               ? day.slice(0, 8) + "01"
               : day.slice(0, 4);
+      window.curDay = () => day;
       const shift = (t, k, n) => {
         if (t !== "m") return add(k, n * (t === "w" ? 7 : 1));
         const d = parse(k);
@@ -1673,20 +1797,27 @@
         return out;
       }
       const restDays = () => [...new Set([...(data.rest || []), ...frozen()])];
+      // يستمر الستريك إذا تحقق أحد الشرطين: خلال 24 ساعة، أو في اليوم التالي بالتقويم
       function chain(times, type) {
+        const off = type === "d" ? restDays() : [];
         const rest = (a, b) =>
-          type !== "d"
-            ? 0
-            : restDays().filter((r) => r > iso(new Date(a)) && r <= iso(new Date(b))).length *
-              864e5;
+          off.filter((r) => r > iso(new Date(a)) && r <= iso(new Date(b))).length * 864e5;
+        const nextDay = (t) => {
+          let k = add(iso(new Date(t)), 1);
+          while (off.includes(k)) k = add(k, 1);
+          return k;
+        };
+        const kept = (last, t) =>
+          t <= deadline(last, type) + rest(last, t) ||
+          (type === "d" && iso(new Date(t)) <= nextDay(last));
         let last = 0,
           set = new Set();
         for (const t of times.sort((a, b) => a - b)) {
-          if (last && t > deadline(last, type) + rest(last, t)) set.clear();
+          if (last && !kept(last, t)) set.clear();
           set.add(iso(new Date(t)));
           last = t;
         }
-        return last && Date.now() <= deadline(last, type) + rest(last, Date.now()) ? set.size : 0;
+        return last && kept(last, Date.now()) ? set.size : 0;
       }
       const times = (g) =>
         Object.keys(g.prog)
@@ -1769,7 +1900,7 @@
           "🌙 " +
           (h.month === 9
             ? tr("رمضان مبارك، اليوم") + " " + h.day
-            : tr("باقي على رمضان") + " " + n + " " + tr("يوم"))
+            : tr("باقي على رمضان") + " " + n + " " + (data.lang === "en" ? (n === 1 ? "day" : "days") : "يوم"))
         );
       }
       function streakCard() {
@@ -1798,6 +1929,7 @@
   <div class="mu">${tr(done.has(today) ? "ممتاز! حافظت على الستريك اليوم." : "أنجز مهمة يومية وحدة اليوم وحافظ على الستريك.")}</div>${signs}</div>`;
       }
       function home() {
+        const sd = sumDay || iso(new Date());
         const cards = [
           ["d", tr("اليوم")],
           ["w", tr("الأسبوع")],
@@ -1805,7 +1937,7 @@
           ["y", tr("السنة")],
         ]
           .map(([t, n]) => {
-            const k = keyOf(t),
+            const k = keyOf(t, sd),
               p = avg(t, k),
               l = list(t, k);
             return `<div class="card" data-go="${t}"><b>${n}</b>
@@ -1813,9 +1945,9 @@
     <div class="mu">${tr("اكتمل")} ${l.filter((g) => pct(g, k) >= 100).length} ${tr("من")} ${l.length}</div></div>`;
           })
           .join("");
-        const [y, m] = day.split("-").map(Number),
+        const [y, m] = sd.split("-").map(Number),
           isW = sumMode === "w",
-          first = isW ? weekStart(day) : day.slice(0, 8) + "01";
+          first = isW ? weekStart(sd) : sd.slice(0, 8) + "01";
         const len = isW ? 7 : new Date(y, m, 0).getDate(),
           today = iso(new Date());
         let sum = 0,
@@ -1840,6 +1972,7 @@
             );
         return `${streakCard()}<div class="stats">${cards}</div>
   <div class="card"><div class="row"><button data-sum="w" class="${isW ? "main" : ""}">${tr("أسبوعي")}</button><button data-sum="m" class="${isW ? "" : "main"}">${tr("شهري")}</button></div>
+  <div class="row" style="margin-top:10px"><input type="date" id="sdate" min="${MIN}" max="${MAX}" value="${sd}"></div>
   <div class="row" style="margin-top:10px"><button data-shift="-1">${tr("السابق")}</button><span class="grow mu">${label}</span><button data-shift="1">${tr("التالي")}</button></div>
   <div class="row"><span class="grow">${tr("متوسط الإنجاز")}</span><b>${c ? Math.round(sum / c) : 0}%</b></div><div class="months" style="gap:${isW ? 8 : 2}px">${bars}</div></div>${byCat(first, len)}`;
       }
@@ -1915,7 +2048,7 @@
           .join("");
         return `<select name="when">${opt("", tr("بدون وقت"))}${opt("fixed", tr("وقت محدد"))}</select>
   <span id="tp" dir="ltr" class="${mode === "fixed" ? "" : "hide"}"><select name="th" aria-label="${tr("الساعة")}">${o("", tr("الساعة"))}${hours}</select> : <select name="tm" aria-label="${tr("الدقيقة")}">${[...Array(60).keys()].map((v) => o(v, two(v), v === m)).join("")}</select> ${h12 ? `<select name="ap">${o(0, tr("ص"), h < 12)}${o(12, tr("م"), h >= 12)}</select>` : ""}</span>
-  <div class="row days"><span class="mu">${tr("الأيام")}</span>${DAYS[data.lang === "en" ? "en" : "ar"].map((n, i) => `<label class="chip"><input type="checkbox" name="d${i}" data-day ${!e || !e.days || e.days.includes(i) ? "checked" : ""}> ${n}</label>`).join("")}</div>`;
+  <div class="row days"><span class="mu">${tr("كرّر في أيام (اختياري)")}</span>${DAYS[data.lang === "en" ? "en" : "ar"].map((n, i) => `<label class="chip"><input type="checkbox" name="d${i}" data-day ${e && e.repeat && (!e.days || e.days.includes(i)) ? "checked" : ""}> ${n}</label>`).join("")}</div>`;
       }
       // النقاط: نسبة إنجاز اليوم ÷ 10. المستوى 1 يحتاج 10 ثم 20 ... إلى 100 وتثبت
       const need = (l) => Math.min(l * 10, 100);
@@ -1976,7 +2109,7 @@
   <div class="card"><div class="row"><span class="grow">${tr("نقاط اليوم")}</span><b>${x.today}/10</b></div>${bar(x.today * 10)}<div class="mu">${tr("كل ما زادت نسبة إنجازك، طلعت المستويات أسرع.")}</div></div>
   <div class="card"><b>${tr("كيف يشتغل الستريك؟")}</b><ul>
   <li>${tr("خلص مهمة يومية وحدة على الأقل عشان يزيد الستريك.")}</li>
-  <li>${tr("إذا مرت 24 ساعة من آخر إنجاز بدون إنجاز جديد، يرجع صفر.")}</li></ul>
+  <li>${tr("يستمر إذا أنجزت خلال 24 ساعة من آخر إنجاز، أو في أي وقت من اليوم التالي.")}</li></ul>
   <b>${tr("كيف تشتغل المستويات؟")}</b><ul>
   <li>${tr("نقاط كل يوم حسب نسبة إنجازك: 100% = 10 نقاط، و50% = 5.")}</li>
   <li>${tr("المستوى الأول يحتاج 10 نقاط، وكل مستوى بعده يزيد 10.")}</li>
@@ -2002,10 +2135,9 @@
           ? ""
           : `<div class="card"><form id="form">
     <input class="grow" name="title" required placeholder="${tr("اكتب هدفك...")}" value="${e ? esc(e.title) : ""}">
-    <select name="cat">${[...CATS]
-      .sort((a, b) => tr(a).localeCompare(tr(b), data.lang))
-      .map((c) => `<option value="${c}" ${e && e.cat === c ? "selected" : ""}>${tr(c)}</option>`)
-      .join("")}</select>
+    <input type="hidden" name="emoji" value="${e && e.emoji ? esc(e.emoji) : ""}"><button type="button" data-emoji>${(e && e.emoji) || "😀 " + tr("إيموجي")}</button>
+    <select name="cat">${catOptions(e && e.cat)}</select>
+    <button type="button" id="cats">✏️ ${tr("التصنيفات")}</button>
     <select name="kind"><option value="check">${tr("تم أو لا")}</option><option value="pct" ${e && !isCheck(e) ? "selected" : ""}>${tr("نسبة أو عداد")}</option></select>
     <span id="tg" class="row ${!e || isCheck(e) ? "hide" : ""}">    <label class="mu">${tr("المطلوب")} <input class="num" type="number" name="target" min="0.01" step="any" value="${e && !isCheck(e) ? e.target : 100}" required></label>
     <input class="num" name="unit" placeholder="${tr("الوحدة")}" value="${e && !isCheck(e) ? esc(e.unit) : "%"}"></span>
@@ -2014,15 +2146,17 @@
     <button class="main">${tr(e ? "حفظ التعديل" : "إضافة")}</button>
     <button type="button" id="cancel">${tr("إلغاء")}</button>
   </form><div class="mu">${tr("مثال: قراءة، المطلوب 20، الوحدة صفحة. أو اتركها 100 و % للنسبة المباشرة.")}</div></div>`;
-        const items =
-          l
-            .map(
-              (g) => `<div class="card ${pct(g, k) >= 100 ? "done" : ""}" data-id="${esc(g.id)}">
-    <div class="row"><div class="grow"><b>${esc(g.auto && PR[g.pray] ? tr("صلاة") + " " + tr(PR[g.pray]) : g.title)}</b>
-    <div class="mu">${esc(tr(g.cat))}${g.repeat ? " • " + tr("متكرر") : ""}${g.repeat && g.days && g.days.length < 7 ? " (" + g.days.map((i) => DAYS[data.lang === "en" ? "en" : "ar"][i] || "").join(data.lang === "en" ? ", " : "، ") + ")" : ""}${timeOf(g, k) ? " • <bdi>" + esc(fmtT(timeOf(g, k))) + "</bdi>" : ""}</div>${streak(g, k) > 1 ? `<div class="mu">🔥 ${tr(g.type === "w" ? "أسابيع متتالية" : g.type === "m" ? "أشهر متتالية" : "أيام متتالية")}: <b>${streak(g, k)}</b></div>` : ""}</div>
-    ${isCheck(g) ? "" : `<b>${pct(g, k)}%</b></div>${bar(pct(g, k))}`}${isCheck(g) ? "</div>" : ""}
-    <div class="row">
-      ${
+        const task = (g) => {
+          const done = pct(g, k) >= 100,
+            open = openTask === g.id,
+            info = `${done ? " • " + esc(tr(g.cat)) : ""}${g.repeat ? " • " + tr("متكرر") : ""}${g.repeat && g.days && g.days.length < 7 ? " (" + g.days.map((i) => DAYS[data.lang === "en" ? "en" : "ar"][i] || "").join(data.lang === "en" ? ", " : "، ") + ")" : ""}${timeOf(g, k) ? " • <bdi>" + esc(fmtT(timeOf(g, k))) + "</bdi>" : ""}${streak(g, k) > 1 ? " • 🔥 " + streak(g, k) : ""}`.replace(/^ • /, ""),
+            name = esc(g.auto && PR[g.pray] ? tr("صلاة") + " " + tr(PR[g.pray]) : g.title);
+          return `<div class="task ${done ? "done" : ""}" data-id="${esc(g.id)}">
+    <div class="line"><button type="button" data-act="done" class="tick" aria-pressed="${done}" aria-label="${tr(done ? "تراجع" : "تم")}: ${name}">${done ? "✓" : ""}</button>
+    <div class="tname"><b class="ttl">${g.emoji ? esc(g.emoji) + " " : ""}${name}</b><span class="mu">${info}${isCheck(g) ? "" : " " + pct(g, k) + "%"}</span></div>
+    <button type="button" class="dots" data-more aria-expanded="${open}" aria-label="${tr("خيارات")}: ${name}">⋮</button></div>
+    ${isCheck(g) ? "" : bar(pct(g, k))}
+    ${open ? `<div class="row more">${
         isCheck(g)
           ? ""
           : `<input type="range" data-prog min="0" max="${g.target}" step="${g.target <= 10 ? 0.1 : 1}" value="${val(g, k)}">
@@ -2030,11 +2164,21 @@
       <span class="mu">${tr("من")} ${g.target} ${esc(g.auto ? tr(g.unit) : g.unit)}</span>
       `
       }
-      <button data-act="done" class="${isCheck(g) && pct(g, k) < 100 ? "main" : ""}">${tr(isCheck(g) && pct(g, k) >= 100 ? "تراجع" : "تم")}</button>${canMove(g, k) ? `<button data-act="move">${tr(moveTo(g, k) <= startOf(t, iso(new Date())) ? { d: "رحّل لليوم", w: "رحّل لهذا الأسبوع", m: "رحّل لهذا الشهر" }[t] : { d: "رحّل لليوم التالي", w: "رحّل للأسبوع التالي", m: "رحّل للشهر التالي" }[t])}</button>` : ""}<button data-act="edit">${tr("تعديل")}</button><button class="del" data-act="del">${tr("حذف")}</button>
-    </div></div>`,
-            )
-            .join("") ||
-          '<div class="card mu">' + tr("لا توجد أهداف هنا بعد. أضف أول هدف.") + "</div>";
+      ${canMove(g, k) ? `<button data-act="move">${tr(moveTo(g, k) <= startOf(t, iso(new Date())) ? { d: "رحّل لليوم", w: "رحّل لهذا الأسبوع", m: "رحّل لهذا الشهر" }[t] : { d: "رحّل لليوم التالي", w: "رحّل للأسبوع التالي", m: "رحّل للشهر التالي" }[t])}</button>` : ""}<button data-act="edit">${tr("تعديل")}</button><button class="del" data-act="del">${tr("حذف")}</button></div>` : ""}</div>`;
+        };
+        // بطاقة لكل تصنيف، والمنجز كله في بطاقة وحدة تحت
+        const isDone = (g) => pct(g, k) >= 100,
+          open_ = l.filter((g) => !isDone(g)),
+          fin = l.filter(isDone),
+          order = [...new Set([...cats(), ...open_.map((g) => g.cat)])],
+          group = (a, title) => `<div class="card group"${title ? ` data-cat="${esc(title)}"` : ""}>${title ? `<h3>${esc(tr(title))}</h3>` : ""}${a.map(task).join("")}</div>`;
+        const items = l.length
+          ? order
+              .map((c) => open_.filter((g) => g.cat === c))
+              .filter((a) => a.length)
+              .map((a) => group(a, a[0].cat))
+              .join("") + (fin.length ? `<div class="sep">${tr("منجز")}</div>${group(fin)}` : "")
+          : '<div class="card mu">' + tr("لا توجد أهداف هنا بعد. أضف أول هدف.") + "</div>";
         return `<div class="card">${head}<div class="row"><div class="grow">${bar(p)}</div><b>${p}%</b></div></div>${form}${items}${adding || e || isPast(t, k) ? "" : `<button type="button" id="fab" class="main" aria-label="${tr("إضافة مهمة")}" title="${tr("إضافة مهمة")}">+</button>`}`;
       }
 
@@ -2249,6 +2393,41 @@
         clearTimeout(enterTimer);
         enterTimer = setTimeout(() => m.classList.remove("enter"), 1000);
       }
+      // المهمة تنزلق لمكانها الجديد بدل ما تختفي وتظهر
+      const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function renderMoved(id, full) {
+        const spots = () => [...document.querySelectorAll("#main [data-id], #main .sep")];
+        const key = (c) => c.dataset.id || "sep";
+        const before = new Map(spots().map((c) => [key(c), c.getBoundingClientRect().top]));
+        render();
+        let moving;
+        if (!calm())
+          spots().forEach((c) => {
+            const old = before.get(key(c));
+            if (old === undefined) {
+              c.animate([{ opacity: 0 }, { opacity: 1 }], 500);
+              return;
+            }
+            const dy = old - c.getBoundingClientRect().top;
+            if (Math.abs(dy) < 1) return;
+            const mine = c.dataset.id === id;
+            if (mine) {
+              c.style.position = "relative";
+              c.style.zIndex = 5;
+            }
+            const a = c.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], {
+              duration: 600,
+              easing: "cubic-bezier(.4,0,.2,1)",
+            });
+            if (mine) {
+              moving = a;
+              a.onfinish = () => {
+                c.style.position = c.style.zIndex = "";
+              };
+            }
+          });
+        if (full) moving ? moving.finished.then(() => celebrate(id), () => {}) : celebrate(id);
+      }
       // احتفال صغير عند إكمال مهمة
       function celebrate(id) {
         const c = document.querySelector(`#main [data-id="${id}"]`);
@@ -2286,80 +2465,20 @@
         data.city === "gps" && data.loc
           ? tr("موقعي الحالي")
           : (CITY[data.city] || CITY.jed)[data.lang === "en" ? 1 : 0];
-      let heading = null,
-        turn = 0;
-      function onTurn(e) {
-        let h = e.webkitCompassHeading;
-        if (h == null) {
-          if (!e.absolute || e.alpha == null) return;
-          h = 360 - e.alpha;
-        }
-        h = (h + (screen.orientation ? screen.orientation.angle : 0)) % 360;
-        // يلف من أقصر جهة بدون ما يقفز عند 360
-        turn += ((((h - turn) % 360) + 540) % 360) - 180;
-        heading = turn;
-        const a = $("#qarrow");
-        if (!a) return;
-        const d = (((a.dataset.q - h) % 360) + 360) % 360,
-          ok = d < 5 || d > 355;
-        a.style.transform = `rotate(${a.dataset.q - turn}deg)`;
-        a.style.color = ok ? "var(--ok)" : "";
-        $("#qmsg").textContent = tr(
-          ok ? "أنت الآن باتجاه القبلة ✓" : "لف الجوال لين يصير السهم لفوق.",
-        );
-      }
-      document.addEventListener("click", async (e) => {
-        if (!e.target.closest("#compass")) return;
-        try {
-          if (
-            window.DeviceOrientationEvent &&
-            DeviceOrientationEvent.requestPermission &&
-            (await DeviceOrientationEvent.requestPermission()) !== "granted"
-          )
-            throw 0;
-          addEventListener(
-            "ondeviceorientationabsolute" in window
-              ? "deviceorientationabsolute"
-              : "deviceorientation",
-            onTurn,
-          );
-          setTimeout(() => {
-            if (heading === null && $("#qmsg"))
-              $("#qmsg").textContent = tr("جهازك ما فيه بوصلة أو المتصفح ما يدعمها.");
-          }, 2000);
-        } catch (x) {
-          $("#qmsg").textContent = tr("لازم تسمح للمتصفح يستخدم البوصلة.");
-        }
-      });
-      function qiblaCard() {
-        const c = cityOf(data.city),
-          R = Math.PI / 180,
-          la = c[2] * R,
-          d = (39.8262 - c[3]) * R,
-          k = 21.4225 * R;
-        const q = Math.round(
-          (Math.atan2(Math.sin(d), Math.cos(la) * Math.tan(k) - Math.sin(la) * Math.cos(d)) / R +
-            360) %
-            360,
-        );
-        return `<div class="card" style="text-align:center"><b>🕋 ${tr("القبلة")}</b><div class="mu">${tr("الشمال")} ↑</div>
-  <div id="qarrow" data-q="${q}" style="font-size:4rem;line-height:1.2;transition:transform .2s linear;transform:rotate(${q - (heading || 0)}deg)">⬆</div>
-  <button type="button" id="compass">${tr("فعّل البوصلة")}</button><div class="mu" id="qmsg">${heading === null ? "" : tr("لف الجوال لين يصير السهم لفوق.")}</div><b>${q}°</b><div class="mu">${tr("من الشمال مع عقارب الساعة")}</div></div>`;
-      }
       function prayerPage() {
         const td = iso(new Date()),
           t = prayers(td, data.city),
           ok = (data.prayed || {})[td] || [];
         const mark = (p) =>
           `<button type="button" data-prayed="${p}" class="${ok.includes(p) ? "main" : ""}" ${!ok.includes(p) && prayerAt(td, p).at > Date.now() ? 'disabled style="opacity:.4"' : ""}>${ok.includes(p) ? "✓ " + tr("تمت الصلاة") : "✓"}</button>`;
-        return `<div class="card" id="next" style="text-align:center">${nextLeft()}</div><div class="card"><b>${esc(cityName())}</b>${Object.entries(
+        return `<div class="card" id="next" style="text-align:center">${nextLeft()}</div><div class="card">${Object.entries(
           PR,
         )
           .map(
             ([p, n]) =>
               `<div class="row" style="padding:8px 0"><span class="grow">${tr(n)}</span><b><bdi>${fmtT(t[p])}</bdi></b>${mark(p)}</div>`,
           )
-          .join("")}</div>${qiblaCard()}`;
+          .join("")}</div><div class="card" id="pcity"><div class="mu">${tr("المدينة المختارة")}</div><div class="pname">📍 ${esc(cityName())}</div><button type="button" onclick="document.getElementById('citybtn').click()">${tr("تغيير المدينة")}</button></div>`;
       }
 
       // ===== المظهر والقوائم =====
@@ -2578,13 +2697,19 @@
         $("#ac").value = data.ac || (data.dark ? "#4fc3a9" : "#0f6b5c");
         document.documentElement.style.fontSize = (data.fs || 15) + "px";
         document.querySelectorAll("[data-t]").forEach((x) => (x.textContent = tr(x.dataset.t)));
+        for (const [a, n] of [["ph", "placeholder"], ["al", "aria-label"]])
+          document.querySelectorAll(`[data-${a}]`).forEach((x) => x.setAttribute(n, tr(x.dataset[a])));
+        document.title = tr("أهدافي");
+        $("#lang").textContent = data.lang === "en" ? "العربية" : "English";
+        $("#menubtn").setAttribute("aria-label", tr("القائمة"));
         $("#bg").value = data.bg || (data.dark ? "#0e1614" : "#f3f5f4");
         $("#fs").value = data.fs || 15;
         $("#h12").value = data.h12 === false ? "0" : "1";
         $("#settings").classList.toggle("hide", tab !== "s" || devOpen);
         $("#dev").classList.toggle("hide", tab !== "s" || !devOpen);
-        $("#gear").classList.toggle("on", tab === "s");
+        $("#menubtn").classList.toggle("on", tab === "s");
         $("#pbtn").classList.toggle("on", tab === "r");
+        $("#cbtn").classList.toggle("on", tab === "c");
         $("#citybtn").textContent = cityName();
         if (document.activeElement !== $("#uname")) $("#uname").value = data.name || "";
         const li = data.lang === "en" ? 1 : 0;
@@ -2622,6 +2747,8 @@
                   ? prayerPage()
                   : tab === "c"
                     ? calendar()
+                    : tab === "n90"
+                    ? `<div class="card"><b>🔥 ${tr("تحدي التسعين يوم")}</b></div>`
                     : page(tab);
         if (ready) {
           const x = score();
@@ -2643,6 +2770,7 @@
         if (!b) return;
         if (b.dataset.tab || b.dataset.go) {
           tab = b.dataset.tab || b.dataset.go;
+          sumDay = "";
           devOpen = false;
           editing = null;
           adding = false;
@@ -2656,11 +2784,9 @@
           }
         } else if (b.dataset.shift) {
           const n = Number(b.dataset.shift),
-            d = parse(day);
-          day = clamp(
-            sumMode === "w"
-              ? add(day, 7 * n)
-              : iso(new Date(d.getFullYear(), d.getMonth() + n, 1, 12)),
+            d = parse(sumDay || iso(new Date()));
+          sumDay = clamp(
+            sumMode === "w" ? add(iso(d), 7 * n) : iso(new Date(d.getFullYear(), d.getMonth() + n, 1, 12)),
           );
         } else if (b.dataset.date) {
           day = b.dataset.date;
@@ -2690,6 +2816,10 @@
         else if (b.id === "mute") {
           data.mute = true;
           save();
+        } else if (b.id === "cbtn") {
+          tab = tab === "c" ? "d" : "c";
+          editing = null;
+          adding = false;
         } else if (b.id === "pbtn") {
           tab = tab === "r" ? "d" : "r";
           editing = null;
@@ -2698,15 +2828,13 @@
           data.name = $("#uname").value.trim().slice(0, 30);
           save();
         } else if (b.id === "gear") {
-          tab = tab === "s" ? "d" : "s";
+          tab = "s";
           devOpen = false;
           editing = null;
           adding = false;
-        } else if (b.id === "devbtn") {
-          devOpen = true;
-          scrollTo(0, 0);
         } else if (b.id === "devback") {
           devOpen = false;
+          tab = devFrom;
         } else if (b.id === "cancel") {
           editing = null;
           adding = false;
@@ -2746,18 +2874,18 @@
           } catch (e) {}
           data.mute = false;
           save();
+        } else if (b.hasAttribute("data-more")) {
+          const id = b.closest("[data-id]").dataset.id;
+          openTask = openTask === id ? "" : id;
         } else if (b.dataset.act) {
           const g = data.goals.find((x) => x.id === b.closest("[data-id]").dataset.id),
             k = keyOf(tab);
           if (b.dataset.act === "done") {
-            g.prog[k] = isCheck(g) && pct(g, k) >= 100 ? 0 : g.target;
+            g.prog[k] = pct(g, k) >= 100 ? 0 : g.target;
             stamp(g, k);
             put(g);
-            if (g.prog[k]) {
-              render();
-              celebrate(g.id);
-              return;
-            }
+            renderMoved(g.id, !!g.prog[k]);
+            return;
           }
           if (b.dataset.act === "move") {
             const n = clamp(moveTo(g, k));
@@ -2818,7 +2946,7 @@
           return;
         }
         if (el.hasAttribute("data-day")) {
-          el.form.elements.repeat.checked = true;
+          el.form.elements.repeat.checked = !!el.form.querySelector("[data-day]:checked");
           return;
         }
         if (el.id === "cm" || el.id === "cy") {
@@ -2849,8 +2977,7 @@
           stamp(g, keyOf(tab));
           const full = pct(g, keyOf(tab)) >= 100;
           put(g);
-          render();
-          if (full) celebrate(g.id);
+          renderMoved(g.id, full);
         }
       });
 
@@ -2897,6 +3024,7 @@
           unit: check ? "" : f.unit.value.trim(),
           check,
           repeat,
+          emoji: f.emoji.value,
         };
         if (tab === "d") {
           const days = [0, 1, 2, 3, 4, 5, 6].filter((i) => f["d" + i] && f["d" + i].checked),
@@ -2911,9 +3039,10 @@
               : "";
           if (repeat && !days.length) {
             $("#status").textContent = tr("اختر يوم واحد على الأقل");
+            scrollTo(0, 0);
             return;
           }
-          Object.assign(fields, { days, pray: PR[when] ? when : "", time, auto: false });
+          Object.assign(fields, { days: repeat ? days : [], pray: PR[when] ? when : "", time, auto: false });
         }
         const g = editing && data.goals.find((x) => x.id === editing);
         if (g) {
@@ -3058,6 +3187,9 @@
             if (typeof s[n] === "boolean") data[n] = s[n];
           });
           if (s.lang === "ar" || s.lang === "en") data.lang = s.lang;
+        if (s.x && typeof s.x === "object") data.x = s.x;
+          if (Array.isArray(s.cats))
+            data.cats = s.cats.filter((c) => typeof c === "string" && c.trim()).map((c) => c.slice(0, 20));
           if (Array.isArray(s.rest))
             data.rest = s.rest.filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r));
           if (typeof s.name === "string") data.name = s.name.slice(0, 30);
@@ -3163,7 +3295,7 @@
               else finishWelcome();
             } catch (e) {
               console.error(e);
-              asay("ما تم. تأكد من الإيميل وكلمة المرور. [" + errorText(e) + "]");
+              asay(tr("ما تم. تأكد من الإيميل وكلمة المرور.") + " [" + errorText(e) + "]");
             }
           }),
       );
@@ -3255,7 +3387,7 @@
           return { isNew: u.metadata.creationTime === u.metadata.lastSignInTime };
         } catch (e) {
           console.error(e);
-          say("ما تم تسجيل الدخول. [" + errorText(e) + "]");
+          say(tr("ما تم تسجيل الدخول.") + " [" + errorText(e) + "]");
           return false;
         }
       }
@@ -3328,7 +3460,7 @@
         $("#wlist").innerHTML = [
           t("✅ أهداف يومية وأسبوعية وشهرية وسنوية", "✅ Daily to yearly goals"),
           t("🔥 ستريك يومي", "🔥 Daily streak"),
-          t("🕌 مواقيت الصلاة والقبلة", "🕌 Prayer times and Qibla"),
+          t("🕌 مواقيت الصلاة", "🕌 Prayer times"),
         ]
           .map((x) => `<li>${x}</li>`)
           .join("");
@@ -3523,6 +3655,7 @@
           "Egypt",
           [
             ["xalexandria", "الإسكندرية", "Alexandria", 31.2, 29.92, "Africa/Cairo"],
+            ["xdamietta", "دمياط", "Damietta", 31.42, 31.81, "Africa/Cairo"],
             ["xgiza", "الجيزة", "Giza", 30.01, 31.21, "Africa/Cairo"],
             ["xmansoura", "المنصورة", "Mansoura", 31.04, 31.38, "Africa/Cairo"],
             ["xtanta", "طنطا", "Tanta", 30.79, 31.0, "Africa/Cairo"],
@@ -3696,6 +3829,7 @@
         if (col) for (const g of data.goals) await col.doc(g.id).delete();
         save = () => {};
         localStorage.removeItem(KEY);
+        localStorage.removeItem("xbgimg");
         location.reload();
       }
       $("#delacc").onclick = (e) => {
@@ -3752,6 +3886,146 @@
         render();
         maybeWelcome();
       }
+      // ===== تعديل التصنيفات =====
+      function paintCats() {
+        const l = cats();
+        $("#catlist").innerHTML = l
+          .map((c, i) => `<div class="row"><span class="grow">${esc(tr(c))}</span>${l.length > 1 ? `<button type="button" data-delcat="${i}" aria-label="${tr("حذف")} ${esc(tr(c))}">🗑️</button>` : ""}</div>`)
+          .join("");
+      }
+      // يحدّث القائمة بدون ما يمسح اللي كتبه المستخدم في النموذج
+      function syncCats(pick) {
+        save();
+        paintCats();
+        const sel = $("#form")?.elements.cat;
+        if (!sel) return;
+        const old = pick || sel.value;
+        sel.innerHTML = catOptions(cats().includes(old) ? old : "");
+        dropdowns();
+      }
+      function addCat() {
+        const name = $("#catname").value.trim();
+        if (!name) return;
+        const same = cats().find((c) => c === name || tr(c) === name);
+        if (!same) data.cats = [...cats(), name];
+        $("#catname").value = "";
+        syncCats(same || name);
+      }
+      document.addEventListener("click", (e) => {
+        if (e.target.closest("#cats")) {
+          paintCats();
+          $("#catdlg").showModal();
+        }
+      });
+      $("#catadd").onclick = addCat;
+      $("#catname").onkeydown = (e) => {
+        if (e.key === "Enter") addCat();
+      };
+      $("#catclose").onclick = () => $("#catdlg").close();
+      $("#catlist").onclick = (e) => {
+        const b = e.target.closest("[data-delcat]");
+        if (!b) return;
+        data.cats = cats().filter((_, i) => i !== Number(b.dataset.delcat));
+        syncCats();
+      };
+      $("#menubtn").onclick = () => $("#drawer").showModal();
+      // يقفل عند اختيار عنصر أو الضغط خارج القائمة
+      $("#drawer").onclick = (e) => {
+        if (e.target.closest("[data-go]")) return e.currentTarget.close();
+        const o = e.target.closest("[data-open]");
+        if (o) {
+          devOpen = o.dataset.open === "dev";
+          if (devOpen) {
+            if (tab !== "s") devFrom = tab;
+          } else sg = o.dataset.open;
+          tab = "s";
+          editing = null;
+          adding = false;
+          render();
+          scrollTo(0, 0);
+        }
+        if (o || e.target === e.currentTarget) e.currentTarget.close();
+      };
+      const EMOJI = ["😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 🫠 😉 😊 😇 🥰 😍 🤩 😘 😗 ☺️ 😚 😙 🥲 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😶‍🌫️ 😏 😒 🙄 😬 😮‍💨 🤥 🫨 🙂‍↔️ 🙂‍↕️ 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 😵‍💫 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 🥹 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 ☠️ 💩 🤡 👹 👺 👻 👽 👾 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🙈 🙉 🙊 💌 💘 💝 💖 💗 💓 💞 💕 💟 ❣️ 💔 ❤️‍🔥 ❤️‍🩹 ❤️ 🩷 🧡 💛 💚 💙 🩵 💜 🤎 🖤 🩶 🤍 💋 💯 💢 💥 💫 💦 💨 🕳️ 💬 👁️‍🗨️ 🗨️ 🗯️ 💭 💤", "👋* 🤚* 🖐️* ✋* 🖖* 🫱* 🫲* 🫳* 🫴* 🫷* 🫸* 👌* 🤌* 🤏* ✌️* 🤞* 🫰* 🤟* 🤘* 🤙* 👈* 👉* 👆* 🖕* 👇* ☝️* 🫵* 👍* 👎* ✊* 👊* 🤛* 🤜* 👏* 🙌* 🫶* 👐* 🤲* 🤝* 🙏* ✍️* 💅* 🤳* 💪* 🦾 🦿 🦵* 🦶* 👂* 🦻* 👃* 🧠 🫀 🫁 🦷 🦴 👀 👁️ 👅 👄 🫦 👶* 🧒* 👦* 👧* 🧑* 👱* 👨* 🧔* 🧔‍♂️* 🧔‍♀️* 👨‍🦰* 👨‍🦱* 👨‍🦳* 👨‍🦲* 👩* 👩‍🦰* 🧑‍🦰* 👩‍🦱* 🧑‍🦱* 👩‍🦳* 🧑‍🦳* 👩‍🦲* 🧑‍🦲* 👱‍♀️* 👱‍♂️* 🧓* 👴* 👵* 🙍* 🙍‍♂️* 🙍‍♀️* 🙎* 🙎‍♂️* 🙎‍♀️* 🙅* 🙅‍♂️* 🙅‍♀️* 🙆* 🙆‍♂️* 🙆‍♀️* 💁* 💁‍♂️* 💁‍♀️* 🙋* 🙋‍♂️* 🙋‍♀️* 🧏* 🧏‍♂️* 🧏‍♀️* 🙇* 🙇‍♂️* 🙇‍♀️* 🤦* 🤦‍♂️* 🤦‍♀️* 🤷* 🤷‍♂️* 🤷‍♀️* 🧑‍⚕️* 👨‍⚕️* 👩‍⚕️* 🧑‍🎓* 👨‍🎓* 👩‍🎓* 🧑‍🏫* 👨‍🏫* 👩‍🏫* 🧑‍⚖️* 👨‍⚖️* 👩‍⚖️* 🧑‍🌾* 👨‍🌾* 👩‍🌾* 🧑‍🍳* 👨‍🍳* 👩‍🍳* 🧑‍🔧* 👨‍🔧* 👩‍🔧* 🧑‍🏭* 👨‍🏭* 👩‍🏭* 🧑‍💼* 👨‍💼* 👩‍💼* 🧑‍🔬* 👨‍🔬* 👩‍🔬* 🧑‍💻* 👨‍💻* 👩‍💻* 🧑‍🎤* 👨‍🎤* 👩‍🎤* 🧑‍🎨* 👨‍🎨* 👩‍🎨* 🧑‍✈️* 👨‍✈️* 👩‍✈️* 🧑‍🚀* 👨‍🚀* 👩‍🚀* 🧑‍🚒* 👨‍🚒* 👩‍🚒* 👮* 👮‍♂️* 👮‍♀️* 🕵️* 🕵️‍♂️* 🕵️‍♀️* 💂* 💂‍♂️* 💂‍♀️* 🥷* 👷* 👷‍♂️* 👷‍♀️* 🫅* 🤴* 👸* 👳* 👳‍♂️* 👳‍♀️* 👲* 🧕* 🤵* 🤵‍♂️* 🤵‍♀️* 👰* 👰‍♂️* 👰‍♀️* 🤰* 🫃* 🫄* 🤱* 👩‍🍼* 👨‍🍼* 🧑‍🍼* 👼* 🎅* 🤶* 🧑‍🎄* 🦸* 🦸‍♂️* 🦸‍♀️* 🦹* 🦹‍♂️* 🦹‍♀️* 🧙* 🧙‍♂️* 🧙‍♀️* 🧚* 🧚‍♂️* 🧚‍♀️* 🧛* 🧛‍♂️* 🧛‍♀️* 🧜* 🧜‍♂️* 🧜‍♀️* 🧝* 🧝‍♂️* 🧝‍♀️* 🧞 🧞‍♂️ 🧞‍♀️ 🧟 🧟‍♂️ 🧟‍♀️ 🧌 💆* 💆‍♂️* 💆‍♀️* 💇* 💇‍♂️* 💇‍♀️* 🚶* 🚶‍♂️* 🚶‍♀️* 🚶‍➡️* 🚶‍♀️‍➡️* 🚶‍♂️‍➡️* 🧍* 🧍‍♂️* 🧍‍♀️* 🧎* 🧎‍♂️* 🧎‍♀️* 🧎‍➡️* 🧎‍♀️‍➡️* 🧎‍♂️‍➡️* 🧑‍🦯* 🧑‍🦯‍➡️* 👨‍🦯* 👨‍🦯‍➡️* 👩‍🦯* 👩‍🦯‍➡️* 🧑‍🦼* 🧑‍🦼‍➡️* 👨‍🦼* 👨‍🦼‍➡️* 👩‍🦼* 👩‍🦼‍➡️* 🧑‍🦽* 🧑‍🦽‍➡️* 👨‍🦽* 👨‍🦽‍➡️* 👩‍🦽* 👩‍🦽‍➡️* 🏃* 🏃‍♂️* 🏃‍♀️* 🏃‍➡️* 🏃‍♀️‍➡️* 🏃‍♂️‍➡️* 💃* 🕺* 🕴️* 👯 👯‍♂️ 👯‍♀️ 🧖* 🧖‍♂️* 🧖‍♀️* 🧗* 🧗‍♂️* 🧗‍♀️* 🤺 🏇* ⛷️ 🏂* 🏌️* 🏌️‍♂️* 🏌️‍♀️* 🏄* 🏄‍♂️* 🏄‍♀️* 🚣* 🚣‍♂️* 🚣‍♀️* 🏊* 🏊‍♂️* 🏊‍♀️* ⛹️* ⛹️‍♂️* ⛹️‍♀️* 🏋️* 🏋️‍♂️* 🏋️‍♀️* 🚴* 🚴‍♂️* 🚴‍♀️* 🚵* 🚵‍♂️* 🚵‍♀️* 🤸* 🤸‍♂️* 🤸‍♀️* 🤼 🤼‍♂️ 🤼‍♀️ 🤽* 🤽‍♂️* 🤽‍♀️* 🤾* 🤾‍♂️* 🤾‍♀️* 🤹* 🤹‍♂️* 🤹‍♀️* 🧘* 🧘‍♂️* 🧘‍♀️* 🛀* 🛌* 🧑‍🤝‍🧑* 👭* 👫* 👬* 💏* 👩‍❤️‍💋‍👨* 👨‍❤️‍💋‍👨* 👩‍❤️‍💋‍👩* 💑* 👩‍❤️‍👨* 👨‍❤️‍👨* 👩‍❤️‍👩* 👨‍👩‍👦 👨‍👩‍👧 👨‍👩‍👧‍👦 👨‍👩‍👦‍👦 👨‍👩‍👧‍👧 👨‍👨‍👦 👨‍👨‍👧 👨‍👨‍👧‍👦 👨‍👨‍👦‍👦 👨‍👨‍👧‍👧 👩‍👩‍👦 👩‍👩‍👧 👩‍👩‍👧‍👦 👩‍👩‍👦‍👦 👩‍👩‍👧‍👧 👨‍👦 👨‍👦‍👦 👨‍👧 👨‍👧‍👦 👨‍👧‍👧 👩‍👦 👩‍👦‍👦 👩‍👧 👩‍👧‍👦 👩‍👧‍👧 🗣️ 👤 👥 🫂 👪 🧑‍🧑‍🧒 🧑‍🧑‍🧒‍🧒 🧑‍🧒 🧑‍🧒‍🧒 👣", "🐵 🐒 🦍 🦧 🐶 🐕 🦮 🐕‍🦺 🐩 🐺 🦊 🦝 🐱 🐈 🐈‍⬛ 🦁 🐯 🐅 🐆 🐴 🫎 🫏 🐎 🦄 🦓 🦌 🦬 🐮 🐂 🐃 🐄 🐷 🐖 🐗 🐽 🐏 🐑 🐐 🐪 🐫 🦙 🦒 🐘 🦣 🦏 🦛 🐭 🐁 🐀 🐹 🐰 🐇 🐿️ 🦫 🦔 🦇 🐻 🐻‍❄️ 🐨 🐼 🦥 🦦 🦨 🦘 🦡 🐾 🦃 🐔 🐓 🐣 🐤 🐥 🐦 🐧 🕊️ 🦅 🦆 🦢 🦉 🦤 🪶 🦩 🦚 🦜 🪽 🐦‍⬛ 🪿 🐦‍🔥 🐸 🐊 🐢 🦎 🐍 🐲 🐉 🦕 🦖 🐳 🐋 🐬 🦭 🐟 🐠 🐡 🦈 🐙 🐚 🪸 🪼 🐌 🦋 🐛 🐜 🐝 🪲 🐞 🦗 🪳 🕷️ 🕸️ 🦂 🦟 🪰 🪱 🦠 💐 🌸 💮 🪷 🏵️ 🌹 🥀 🌺 🌻 🌼 🌷 🪻 🌱 🪴 🌲 🌳 🌴 🌵 🌾 🌿 ☘️ 🍀 🍁 🍂 🍃 🪹 🪺 🍄", "🍇 🍈 🍉 🍊 🍋 🍋‍🟩 🍌 🍍 🥭 🍎 🍏 🍐 🍑 🍒 🍓 🫐 🥝 🍅 🫒 🥥 🥑 🍆 🥔 🥕 🌽 🌶️ 🫑 🥒 🥬 🥦 🧄 🧅 🥜 🫘 🌰 🫚 🫛 🍄‍🟫 🍞 🥐 🥖 🫓 🥨 🥯 🥞 🧇 🧀 🍖 🍗 🥩 🥓 🍔 🍟 🍕 🌭 🥪 🌮 🌯 🫔 🥙 🧆 🥚 🍳 🥘 🍲 🫕 🥣 🥗 🍿 🧈 🧂 🥫 🍱 🍘 🍙 🍚 🍛 🍜 🍝 🍠 🍢 🍣 🍤 🍥 🥮 🍡 🥟 🥠 🥡 🦀 🦞 🦐 🦑 🦪 🍦 🍧 🍨 🍩 🍪 🎂 🍰 🧁 🥧 🍫 🍬 🍭 🍮 🍯 🍼 🥛 ☕ 🫖 🍵 🍶 🍾 🍷 🍸 🍹 🍺 🍻 🥂 🥃 🫗 🥤 🧋 🧃 🧉 🧊 🥢 🍽️ 🍴 🥄 🔪 🫙 🏺", "🌍 🌎 🌏 🌐 🗺️ 🗾 🧭 🏔️ ⛰️ 🌋 🗻 🏕️ 🏖️ 🏜️ 🏝️ 🏞️ 🏟️ 🏛️ 🏗️ 🧱 🪨 🪵 🛖 🏘️ 🏚️ 🏠 🏡 🏢 🏣 🏤 🏥 🏦 🏨 🏩 🏪 🏫 🏬 🏭 🏯 🏰 💒 🗼 🗽 ⛪ 🕌 🛕 🕍 ⛩️ 🕋 ⛲ ⛺ 🌁 🌃 🏙️ 🌄 🌅 🌆 🌇 🌉 ♨️ 🎠 🛝 🎡 🎢 💈 🎪 🚂 🚃 🚄 🚅 🚆 🚇 🚈 🚉 🚊 🚝 🚞 🚋 🚌 🚍 🚎 🚐 🚑 🚒 🚓 🚔 🚕 🚖 🚗 🚘 🚙 🛻 🚚 🚛 🚜 🏎️ 🏍️ 🛵 🦽 🦼 🛺 🚲 🛴 🛹 🛼 🚏 🛣️ 🛤️ 🛢️ ⛽ 🛞 🚨 🚥 🚦 🛑 🚧 ⚓ 🛟 ⛵ 🛶 🚤 🛳️ ⛴️ 🛥️ 🚢 ✈️ 🛩️ 🛫 🛬 🪂 💺 🚁 🚟 🚠 🚡 🛰️ 🚀 🛸 🛎️ 🧳 ⌛ ⏳ ⌚ ⏰ ⏱️ ⏲️ 🕰️ 🕛 🕧 🕐 🕜 🕑 🕝 🕒 🕞 🕓 🕟 🕔 🕠 🕕 🕡 🕖 🕢 🕗 🕣 🕘 🕤 🕙 🕥 🕚 🕦 🌑 🌒 🌓 🌔 🌕 🌖 🌗 🌘 🌙 🌚 🌛 🌜 🌡️ ☀️ 🌝 🌞 🪐 ⭐ 🌟 🌠 🌌 ☁️ ⛅ ⛈️ 🌤️ 🌥️ 🌦️ 🌧️ 🌨️ 🌩️ 🌪️ 🌫️ 🌬️ 🌀 🌈 🌂 ☂️ ☔ ⛱️ ⚡ ❄️ ☃️ ⛄ ☄️ 🔥 💧 🌊", "🎃 🎄 🎆 🎇 🧨 ✨ 🎈 🎉 🎊 🎋 🎍 🎎 🎏 🎐 🎑 🧧 🎀 🎁 🎗️ 🎟️ 🎫 🎖️ 🏆 🏅 🥇 🥈 🥉 ⚽ ⚾ 🥎 🏀 🏐 🏈 🏉 🎾 🥏 🎳 🏏 🏑 🏒 🥍 🏓 🏸 🥊 🥋 🥅 ⛳ ⛸️ 🎣 🤿 🎽 🎿 🛷 🥌 🎯 🪀 🪁 🔫 🎱 🔮 🪄 🎮 🕹️ 🎰 🎲 🧩 🧸 🪅 🪩 🪆 ♠️ ♥️ ♦️ ♣️ ♟️ 🃏 🀄 🎴 🎭 🖼️ 🎨 🧵 🪡 🧶 🪢", "👓 🕶️ 🥽 🥼 🦺 👔 👕 👖 🧣 🧤 🧥 🧦 👗 👘 🥻 🩱 🩲 🩳 👙 👚 🪭 👛 👜 👝 🛍️ 🎒 🩴 👞 👟 🥾 🥿 👠 👡 🩰 👢 🪮 👑 👒 🎩 🎓 🧢 🪖 ⛑️ 📿 💄 💍 💎 🔇 🔈 🔉 🔊 📢 📣 📯 🔔 🔕 🎼 🎵 🎶 🎙️ 🎚️ 🎛️ 🎤 🎧 📻 🎷 🪗 🎸 🎹 🎺 🎻 🪕 🥁 🪘 🪇 🪈 📱 📲 ☎️ 📞 📟 📠 🔋 🪫 🔌 💻 🖥️ 🖨️ ⌨️ 🖱️ 🖲️ 💽 💾 💿 📀 🧮 🎥 🎞️ 📽️ 🎬 📺 📷 📸 📹 📼 🔍 🔎 🕯️ 💡 🔦 🏮 🪔 📔 📕 📖 📗 📘 📙 📚 📓 📒 📃 📜 📄 📰 🗞️ 📑 🔖 🏷️ 💰 🪙 💴 💵 💶 💷 💸 💳 🧾 💹 ✉️ 📧 📨 📩 📤 📥 📦 📫 📪 📬 📭 📮 🗳️ ✏️ ✒️ 🖋️ 🖊️ 🖌️ 🖍️ 📝 💼 📁 📂 🗂️ 📅 📆 🗒️ 🗓️ 📇 📈 📉 📊 📋 📌 📍 📎 🖇️ 📏 📐 ✂️ 🗃️ 🗄️ 🗑️ 🔒 🔓 🔏 🔐 🔑 🗝️ 🔨 🪓 ⛏️ ⚒️ 🛠️ 🗡️ ⚔️ 💣 🪃 🏹 🛡️ 🪚 🔧 🪛 🔩 ⚙️ 🗜️ ⚖️ 🦯 🔗 ⛓️‍💥 ⛓️ 🪝 🧰 🧲 🪜 ⚗️ 🧪 🧫 🧬 🔬 🔭 📡 💉 🩸 💊 🩹 🩼 🩺 🩻 🚪 🛗 🪞 🪟 🛏️ 🛋️ 🪑 🚽 🪠 🚿 🛁 🪤 🪒 🧴 🧷 🧹 🧺 🧻 🪣 🧼 🫧 🪥 🧽 🧯 🛒 🚬 ⚰️ 🪦 ⚱️ 🧿 🪬 🗿 🪧 🪪", "🏧 🚮 🚰 ♿ 🚹 🚺 🚻 🚼 🚾 🛂 🛃 🛄 🛅 ⚠️ 🚸 ⛔ 🚫 🚳 🚭 🚯 🚱 🚷 📵 🔞 ☢️ ☣️ ⬆️ ↗️ ➡️ ↘️ ⬇️ ↙️ ⬅️ ↖️ ↕️ ↔️ ↩️ ↪️ ⤴️ ⤵️ 🔃 🔄 🔙 🔚 🔛 🔜 🔝 🛐 ⚛️ 🕉️ ✡️ ☸️ ☯️ ✝️ ☦️ ☪️ ☮️ 🕎 🔯 🪯 ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓ ⛎ 🔀 🔁 🔂 ▶️ ⏩ ⏭️ ⏯️ ◀️ ⏪ ⏮️ 🔼 ⏫ 🔽 ⏬ ⏸️ ⏹️ ⏺️ ⏏️ 🎦 🔅 🔆 📶 🛜 📳 📴 ♀️ ♂️ ⚧️ ✖️ ➕ ➖ ➗ 🟰 ♾️ ‼️ ⁉️ ❓ ❔ ❕ ❗ 〰️ 💱 💲 ⚕️ ♻️ ⚜️ 🔱 📛 🔰 ⭕ ✅ ☑️ ✔️ ❌ ❎ ➰ ➿ 〽️ ✳️ ✴️ ❇️ ©️ ®️ ™️ #️⃣ *️⃣ 0️⃣ 1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣ 6️⃣ 7️⃣ 8️⃣ 9️⃣ 🔟 🔠 🔡 🔢 🔣 🔤 🅰️ 🆎 🅱️ 🆑 🆒 🆓 ℹ️ 🆔 Ⓜ️ 🆕 🆖 🅾️ 🆗 🅿️ 🆘 🆙 🆚 🈁 🈂️ 🈷️ 🈶 🈯 🉐 🈹 🈚 🈲 🉑 🈸 🈴 🈳 ㊗️ ㊙️ 🈺 🈵 🔴 🟠 🟡 🟢 🔵 🟣 🟤 ⚫ ⚪ 🟥 🟧 🟨 🟩 🟦 🟪 🟫 ⬛ ⬜ ◼️ ◻️ ◾ ◽ ▪️ ▫️ 🔶 🔷 🔸 🔹 🔺 🔻 💠 🔘 🔳 🔲", "🏁 🚩 🎌 🏴 🏳️ 🏴‍☠️ 🇦🇨 🇦🇩 🇦🇪 🇦🇫 🇦🇬 🇦🇮 🇦🇱 🇦🇲 🇦🇴 🇦🇶 🇦🇷 🇦🇸 🇦🇹 🇦🇺 🇦🇼 🇦🇽 🇦🇿 🇧🇦 🇧🇧 🇧🇩 🇧🇪 🇧🇫 🇧🇬 🇧🇭 🇧🇮 🇧🇯 🇧🇱 🇧🇲 🇧🇳 🇧🇴 🇧🇶 🇧🇷 🇧🇸 🇧🇹 🇧🇻 🇧🇼 🇧🇾 🇧🇿 🇨🇦 🇨🇨 🇨🇩 🇨🇫 🇨🇬 🇨🇭 🇨🇮 🇨🇰 🇨🇱 🇨🇲 🇨🇳 🇨🇴 🇨🇵 🇨🇷 🇨🇺 🇨🇻 🇨🇼 🇨🇽 🇨🇾 🇨🇿 🇩🇪 🇩🇬 🇩🇯 🇩🇰 🇩🇲 🇩🇴 🇩🇿 🇪🇦 🇪🇨 🇪🇪 🇪🇬 🇪🇭 🇪🇷 🇪🇸 🇪🇹 🇪🇺 🇫🇮 🇫🇯 🇫🇰 🇫🇲 🇫🇴 🇫🇷 🇬🇦 🇬🇧 🇬🇩 🇬🇪 🇬🇫 🇬🇬 🇬🇭 🇬🇮 🇬🇱 🇬🇲 🇬🇳 🇬🇵 🇬🇶 🇬🇷 🇬🇸 🇬🇹 🇬🇺 🇬🇼 🇬🇾 🇭🇰 🇭🇲 🇭🇳 🇭🇷 🇭🇹 🇭🇺 🇮🇨 🇮🇩 🇮🇪 🇮🇱 🇮🇲 🇮🇳 🇮🇴 🇮🇶 🇮🇷 🇮🇸 🇮🇹 🇯🇪 🇯🇲 🇯🇴 🇯🇵 🇰🇪 🇰🇬 🇰🇭 🇰🇮 🇰🇲 🇰🇳 🇰🇵 🇰🇷 🇰🇼 🇰🇾 🇰🇿 🇱🇦 🇱🇧 🇱🇨 🇱🇮 🇱🇰 🇱🇷 🇱🇸 🇱🇹 🇱🇺 🇱🇻 🇱🇾 🇲🇦 🇲🇨 🇲🇩 🇲🇪 🇲🇫 🇲🇬 🇲🇭 🇲🇰 🇲🇱 🇲🇲 🇲🇳 🇲🇴 🇲🇵 🇲🇶 🇲🇷 🇲🇸 🇲🇹 🇲🇺 🇲🇻 🇲🇼 🇲🇽 🇲🇾 🇲🇿 🇳🇦 🇳🇨 🇳🇪 🇳🇫 🇳🇬 🇳🇮 🇳🇱 🇳🇴 🇳🇵 🇳🇷 🇳🇺 🇳🇿 🇴🇲 🇵🇦 🇵🇪 🇵🇫 🇵🇬 🇵🇭 🇵🇰 🇵🇱 🇵🇲 🇵🇳 🇵🇷 🇵🇸 🇵🇹 🇵🇼 🇵🇾 🇶🇦 🇷🇪 🇷🇴 🇷🇸 🇷🇺 🇷🇼 🇸🇦 🇸🇧 🇸🇨 🇸🇩 🇸🇪 🇸🇬 🇸🇭 🇸🇮 🇸🇯 🇸🇰 🇸🇱 🇸🇲 🇸🇳 🇸🇴 🇸🇷 🇸🇸 🇸🇹 🇸🇻 🇸🇽 🇸🇾 🇸🇿 🇹🇦 🇹🇨 🇹🇩 🇹🇫 🇹🇬 🇹🇭 🇹🇯 🇹🇰 🇹🇱 🇹🇲 🇹🇳 🇹🇴 🇹🇷 🇹🇹 🇹🇻 🇹🇼 🇹🇿 🇺🇦 🇺🇬 🇺🇲 🇺🇳 🇺🇸 🇺🇾 🇺🇿 🇻🇦 🇻🇨 🇻🇪 🇻🇬 🇻🇮 🇻🇳 🇻🇺 🇼🇫 🇼🇸 🇽🇰 🇾🇪 🇾🇹 🇿🇦 🇿🇲 🇿🇼 🏴󠁧󠁢󠁥󠁮󠁧󠁿 🏴󠁧󠁢󠁳󠁣󠁴󠁿 🏴󠁧󠁢󠁷󠁬󠁳󠁿"];
+      let etone = "";
+      // * = يقبل لون البشرة
+      const toned = (x) => {
+        if (!x.endsWith("*")) return x;
+        const c = [...x.slice(0, -1)];
+        if (!etone) return c.join("");
+        if (c[1] === "\uFE0F") c.splice(1, 1);
+        c.splice(1, 0, etone);
+        return c.join("");
+      };
+      const ENAMES = ["الوجوه والمشاعر", "الأشخاص واليدين", "الحيوانات والطبيعة", "الأكل والشرب", "السفر والأماكن", "الأنشطة", "الأشياء", "الرموز", "الأعلام"];
+      // كل الأقسام تحت بعض، والاختصارات تنقلك فقط
+      function paintEmoji() {
+        const grid = $("#egrid"),
+          top = grid.scrollTop;
+        $("#etones").innerHTML = ["", "🏻", "🏼", "🏽", "🏾", "🏿"]
+          .map((t) => `<button type="button" data-tone="${t}" class="${t === etone ? "main" : ""}">✋${t}</button>`)
+          .join("");
+        $("#ecats").innerHTML = EMOJI.map(
+          (g, i) => `<button type="button" data-cat="${i}" title="${tr(ENAMES[i])}" aria-label="${tr(ENAMES[i])}">${g.split(" ")[0].replace("*", "")}</button>`,
+        ).join("");
+        grid.innerHTML = EMOJI.map(
+          (g, i) =>
+            `<section><h4>${tr(ENAMES[i])}</h4><div class="eg">${g
+              .split(" ")
+              .map((x) => `<button type="button" data-pick>${toned(x)}</button>`)
+              .join("")}</div></section>`,
+        ).join("");
+        grid.scrollTop = top;
+        markCat();
+      }
+      // يظلل اختصار القسم الظاهر حالياً
+      function markCat() {
+        const grid = $("#egrid"),
+          end = grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 2;
+        let on = 0;
+        grid.querySelectorAll("section").forEach((x, i) => {
+          if (x.offsetTop <= grid.scrollTop + 8) on = i;
+        });
+        if (end && grid.scrollTop) on = EMOJI.length - 1;
+        document.querySelectorAll("#ecats button").forEach((b, i) => b.classList.toggle("on", i === on));
+      }
+      $("#egrid").onscroll = markCat;
+      const setEmoji = (v) => {
+        const f = $("#form");
+        if (!f) return;
+        f.elements.emoji.value = v;
+        f.querySelector("[data-emoji]").textContent = v || "😀 " + tr("إيموجي");
+      };
+      $("#main").addEventListener("click", (e) => {
+        if (!e.target.closest("[data-emoji]")) return;
+        e.stopPropagation();
+        paintEmoji();
+        $("#emo").showModal();
+        $("#egrid").scrollTop = 0;
+        markCat();
+      });
+      $("#emo").onclick = (e) => {
+        e.stopPropagation();
+        const b = e.target.closest("button");
+        if (!b) return;
+        if ("tone" in b.dataset) etone = b.dataset.tone;
+        else if ("cat" in b.dataset) {
+          const sec = $("#egrid").querySelectorAll("section")[Number(b.dataset.cat)];
+          $("#egrid").scrollTo({ top: sec.offsetTop, behavior: calm() ? "auto" : "smooth" });
+          return;
+        }
+        else {
+          if ("pick" in b.dataset) setEmoji(b.textContent);
+          if ("none" in b.dataset) setEmoji("");
+          return $("#emo").close();
+        }
+        paintEmoji();
+      };
+      $("#main").addEventListener("change", (e) => {
+        if (e.target.id !== "sdate" || !e.target.value) return;
+        sumDay = clamp(e.target.value);
+        render();
+      });
       start();
       if (data.city === "gps" && navigator.permissions)
         navigator.permissions
@@ -3768,6 +4042,216 @@
         }
       }, 60000);
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+    
+      // ===== تخصيص المظهر الإضافي =====
+      const XIMG = "xbgimg",
+        xl = (a, e) => (data.lang === "en" ? e : a),
+        xo = () => data.x || (data.x = {});
+      const STAR = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" fill="none" stroke="#888" stroke-opacity=".28"><path d="M14 14h28v28H14zM28 8l20 20-20 20L8 28zM0 0l14 14M56 0L42 14M0 56l14-14M56 56L42 42"/></svg>')}")`;
+      const PATS = {
+        hex: ["خلية النحل", "Honeycomb", 28, 49, "M14 0v8L0 16v17l14 8v8M14 8l14 8v17l-14 8"],
+        wave: ["أمواج", "Waves", 40, 20, "M0 10Q10 0 20 10T40 10"],
+        grid: ["مربعات", "Grid", 24, 24, "M24 0H0V24"],
+        zig: ["متعرج", "Zigzag", 24, 16, "M0 12L12 4l12 8"],
+        rings: ["دوائر متداخلة", "Circles", 40, 40, "M0 20a20 20 0 0 1 40 0a20 20 0 0 1-40 0M-20 0a20 20 0 0 0 40 0a20 20 0 0 0 40 0M-20 40a20 20 0 0 1 40 0a20 20 0 0 1 40 0"],
+        lines: ["خطوط مائلة", "Stripes", 16, 16, "M0 16L16 0M-4 4L4-4M12 20l8-8"],
+        tri: ["مثلثات", "Triangles", 32, 28, "M0 0h32M0 28h32M0 0l16 28L32 0"],
+      };
+      const tile = ([, , w, h, d]) =>
+        `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" fill="none" stroke="#888" stroke-opacity=".28"><path d="${d}"/></svg>`)}")`;
+      // أشكال زر الإنجاز: [عربي، إنجليزي، فاضي، منجز، اللون]
+      const TICKS = {
+        star: ["نجمة", "Star", "☆", "★", "#e0a100"],
+        diamond: ["معيّن", "Diamond", "◇", "◆", "#1e88e5"],
+        hex: ["سداسي", "Hexagon", "⬡", "⬢", "#8e5bd0"],
+        flower: ["وردة", "Flower", "❀", "✿", "#d6457a"],
+        spark: ["بريق", "Sparkle", "✧", "✦", "#0f9d8a"],
+        shield: ["درع", "Shield", "⛉", "⛊", "#2e7d32"],
+      };
+      document.head.insertAdjacentHTML("beforeend", "<style>" + Object.entries(TICKS).map(([k, [, , a, b, c]]) => {
+        const q = `body[data-tick="${k}"] .task`;
+        return `${q} .tick{border:0;border-radius:0;background:none;color:var(--mu);font-size:0}${q} .tick::before{content:"${a}";font-size:1.6rem}${q}.done .tick::before{content:"${b}";color:${c}}`;
+      }).join("") + "</style>");
+      // أصوات التنبيه: [عربي، إنجليزي، نوع الموجة، الترددات]
+      const SOUNDS = {
+        "": ["الحالي", "Current", "sine", [880]],
+        bell: ["جرس", "Bell", "sine", [1319, 1047]],
+        chime: ["رنين هادئ", "Chime", "sine", [523, 659, 784]],
+        digital: ["رقمي", "Digital", "square", [988, 988, 988]],
+        rise: ["تصاعدي", "Rising", "triangle", [440, 554, 659, 880]],
+        soft: ["ناعم", "Soft", "triangle", [392, 330]],
+      };
+      beep = function () {
+        try {
+          const [, , type, notes] = SOUNDS[xo().snd || ""] || SOUNDS[""];
+          notes.forEach((f, i) => {
+            const t = audio.currentTime + i * 0.22,
+              o = audio.createOscillator(),
+              g = audio.createGain();
+            o.type = type;
+            o.frequency.value = f;
+            g.gain.setValueAtTime(type === "square" ? 0.15 : 0.6, t);
+            g.gain.exponentialRampToValueAtTime(0.01, t + (notes.length > 1 ? 0.35 : 0.6));
+            o.connect(g).connect(audio.destination);
+            o.start(t);
+            o.stop(t + 0.6);
+          });
+        } catch (e) {}
+      };
+      const xclock = () => {
+        const d = new Date(),
+          el = $("#xclock");
+        if (el) el.textContent = fmtT(String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"));
+      };
+      setInterval(xclock, 1000);
+      function applyX() {
+        xclock();
+        $("#xclabel").textContent = xl("الساعة الحالية", "Current time");
+        $("#xslabel").textContent = xl("صوت الإشعار", "Alert sound");
+        $("#xsnd").innerHTML = Object.entries(SOUNDS).map(([k, [a, e]]) => `<option value="${k}" ${k === (xo().snd || "") ? "selected" : ""}>${xl(a, e)}</option>`).join("");
+        const x = xo(), b = document.body, img = localStorage.getItem(XIMG);
+        $("#xgrad").style.background = x.g1 ? `linear-gradient(160deg,${x.g1},${x.g2 || x.g1})` : "";
+        $("#ximg").style.backgroundImage = img ? `url("${img}")` : "";
+        $("#ximg").style.opacity = (x.op ?? 40) / 100;
+        const p = $("#xpat").style;
+        p.backgroundImage = x.pat === "star" ? STAR : x.pat === "dots" ? "radial-gradient(#8885 1.5px,transparent 2px)" : PATS[x.pat] ? tile(PATS[x.pat]) : "";
+        p.backgroundSize = x.pat === "dots" ? "18px 18px" : "";
+        if (x.card) b.style.setProperty("--card", x.card);
+        // لون كتابة واضح على لون البطاقة المختار
+        const light = x.card && [1, 3, 5].reduce((t, i, n) => t + [0.2126, 0.7152, 0.0722][n] * (parseInt(x.card.substr(i, 2), 16) / 255) ** 2.2, 0) > 0.18;
+        b.dataset.ct = x.card && !data.fg ? (light ? "l" : "d") : "";
+        b.dataset.tick = x.tick || "";
+        document.querySelectorAll("#main .group[data-cat]").forEach((c) => {
+          const col = (x.cc || {})[c.dataset.cat];
+          if (!col) return;
+          c.style.borderColor = col;
+          c.style.borderTopWidth = "4px";
+          c.querySelector("h3").style.color = col;
+        });
+      }
+      function paintX() {
+        const x = xo(),
+          opt = (v, cur, a, e) => `<option value="${v}" ${v === (cur || "") ? "selected" : ""}>${xl(a, e)}</option>`,
+          row = (t, h) => `<div class="row" style="justify-content:space-between"><span>${t}</span><span>${h}</span></div>`,
+          color = (k, v) => `<input type="color" data-x="${k}" value="${x[k] || v}">`,
+          clear = (k) => `<button type="button" data-xclear="${k}">${xl("إلغاء", "Clear")}</button>`;
+        $("#xset").innerHTML =
+          row(xl("خلفية متدرجة", "Gradient"), color("g1", "#d8efe9") + color("g2", "#f6ecd9") + clear("g1,g2")) +
+          row(xl("صورة خلفية", "Background image"), `<input type="file" id="xfile" accept="image/*">` + clear("img")) +
+          row(xl("ظهور الصورة", "Image opacity"), `<input type="range" data-x="op" min="5" max="100" value="${x.op ?? 40}">`) +
+          row(xl("النقشة", "Pattern"), `<select data-x="pat">${opt("", x.pat, "بدون", "None")}${opt("star", x.pat, "زخرفة إسلامية", "Islamic")}${opt("dots", x.pat, "نقاط", "Dots")}${Object.entries(PATS).map(([k, [a, e]]) => opt(k, x.pat, a, e)).join("")}</select>`) +
+          row(xl("لون البطاقات", "Card color"), color("card", "#ffffff") + clear("card")) +
+          row(xl("زر الإنجاز", "Done button"), `<select data-x="tick">${opt("", x.tick, "دائرة", "Circle")}${opt("square", x.tick, "مربع", "Square")}${opt("heart", x.tick, "قلب", "Heart")}${Object.entries(TICKS).map(([k, [a, e]]) => opt(k, x.tick, a, e)).join("")}</select>`) +
+          row(xl("الاحتفال", "Celebration"), `<select data-x="fx">${opt("", x.fx, "الحالي", "Current")}${opt("🎉", x.fx, "قصاصات", "Confetti")}${opt("⭐", x.fx, "نجوم", "Stars")}${opt("❤️", x.fx, "قلوب", "Hearts")}${opt("🎈", x.fx, "بالونات", "Balloons")}${opt("🌸", x.fx, "ورود", "Flowers")}${opt("🌙", x.fx, "أهلّة", "Crescents")}${opt("🏆", x.fx, "كؤوس", "Trophies")}${opt("boom", x.fx, "ألعاب نارية", "Fireworks")}${opt("off", x.fx, "بدون", "Off")}</select>`) +
+          `<b>${xl("التصنيفات: اسحب ⠿ للترتيب واختر اللون", "Categories: drag ⠿ to sort, pick a color")}</b><div id="xcats">` +
+          cats().map((c) => `<div class="row xcat" data-c="${esc(c)}"><button type="button" class="xgrip" aria-label="${xl("اسحب للترتيب", "Drag to sort")}">⠿</button><span class="grow">${esc(tr(c))}</span><input type="color" data-cc="${esc(c)}" value="${(x.cc || {})[c] || "#0f6b5c"}"></div>`).join("") +
+          "</div>";
+      }
+      const xdone = () => { save(); render(); };
+      $("#xset").addEventListener("change", (e) => {
+        const el = e.target, x = xo();
+        if (el.id === "xfile" && el.files[0]) {
+          const im = new Image(), url = URL.createObjectURL(el.files[0]);
+          im.onload = () => {
+            const s = Math.min(1, 1280 / Math.max(im.width, im.height)),
+              cv = document.createElement("canvas");
+            cv.width = im.width * s;
+            cv.height = im.height * s;
+            cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+            URL.revokeObjectURL(url);
+            try {
+              localStorage.setItem(XIMG, cv.toDataURL("image/jpeg", 0.75));
+              applyX();
+            } catch {
+              el.insertAdjacentText("afterend", xl(" الصورة كبيرة، جرب غيرها", " Image too large"));
+            }
+          };
+          im.src = url;
+          return;
+        }
+        if (el.dataset.cc !== undefined) (x.cc || (x.cc = {}))[el.dataset.cc] = el.value;
+        else if (el.dataset.x) x[el.dataset.x] = el.value;
+        else return;
+        if (el.dataset.x === "g1" && !x.g2) x.g2 = $('[data-x="g2"]').value;
+        if (el.dataset.x === "g2" && !x.g1) x.g1 = $('[data-x="g1"]').value;
+        xdone();
+      });
+      $("#xset").addEventListener("click", (e) => {
+        const k = e.target.dataset.xclear;
+        if (!k) return;
+        if (k === "img") localStorage.removeItem(XIMG);
+        else k.split(",").forEach((n) => delete xo()[n]);
+        xdone();
+        paintX();
+      });
+      $("#xset").addEventListener("pointerdown", (e) => {
+        const grip = e.target.closest(".xgrip");
+        if (!grip) return;
+        const row = grip.parentNode, list = row.parentNode;
+        grip.setPointerCapture(e.pointerId);
+        grip.onpointermove = (m) => {
+          const next = [...list.children].find((r) => {
+            const b = r.getBoundingClientRect();
+            return r !== row && m.clientY < b.top + b.height / 2;
+          });
+          if (row.nextElementSibling !== (next || null)) {
+            list.insertBefore(row, next || null);
+            grip.setPointerCapture(m.pointerId);
+          }
+        };
+        grip.onpointerup = grip.onpointercancel = () => {
+          grip.onpointermove = null;
+          data.cats = [...list.children].map((r) => r.dataset.c);
+          xdone();
+        };
+      });
+      $("#xsnd").addEventListener("change", (e) => {
+        xo().snd = e.target.value;
+        save();
+        audio = audio || new AudioContext();
+        beep();
+      });
+      const xrender = render, xcele = celebrate;
+      let xkey = "";
+      // اختيار ثيم جاهز يلغي ألوان البطاقات والتدرج المخصصة
+      const xclean = () => ["card", "g1", "g2"].forEach((n) => delete xo()[n]),
+        xtheme = setTheme;
+      setTheme = function (id) {
+        xclean();
+        xtheme(id);
+        xkey = "";
+      };
+      $("#theme").addEventListener("click", () => {
+        xclean();
+        xkey = "";
+        xdone();
+      });
+      render = function () {
+        xrender.apply(this, arguments);
+        applyX();
+        const key = data.lang + cats().join();
+        if (key !== xkey) {
+          xkey = key;
+          paintX();
+        }
+      };
+      celebrate = function (id) {
+        const fx = xo().fx;
+        if (fx === "off") return;
+        if (!fx) return xcele(id);
+        if (calm()) return;
+        for (let i = 0; i < 24; i++) {
+          const s = document.createElement("span");
+          s.textContent = fx === "boom" ? "✺" : fx;
+          s.style.cssText = `position:fixed;top:-30px;left:${Math.random() * 95}vw;z-index:99;pointer-events:none`;
+          const up = fx === "🎈", boom = fx === "boom", a = (i / 24) * 2 * Math.PI, r = 90 + Math.random() * 120;
+          if (up) s.style.top = "100vh";
+          if (boom) s.style.cssText += `;top:45vh;left:50vw;font-size:1.4rem;color:hsl(${i * 15},90%,55%)`;
+          document.body.append(s);
+          s.animate([{ transform: "none" }, { transform: boom ? `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px)` : up ? "translateY(-115vh)" : `translateY(105vh) rotate(${Math.random() * 360}deg)`, opacity: boom ? 0 : 1 }], { duration: 1200 + Math.random() * 900, easing: "ease-in" }).onfinish = () => s.remove();
+        }
+      };
+      render();
     </script>
   </body>
 </html>
