@@ -570,6 +570,7 @@
       nav {
         grid-template-columns: repeat(4, 1fr) !important;
       }
+      header #frbtn,
       header #cbtn,
       header #pbtn {
         width: 44px;
@@ -884,6 +885,10 @@
       .xdet .xnewsub[data-ed] { font-size: 1.05rem; }
       .xdet textarea, .xdet .xnewsub { width: 100%; min-width: 0; box-sizing: border-box; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 3px 0; min-height: 0; resize: vertical; }
       .xdet .xedsub { align-self: flex-start; min-height: 30px; padding: 2px 8px; font-size: 0.78rem; }
+      .xlink.hide { display: none; }
+      .xlink { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .xlink button { min-height: 32px; padding: 2px 12px; font-size: 0.85rem; }
+      .xlink button.on { border-color: var(--bc); background: color-mix(in srgb, var(--bc) 30%, transparent); }
       .xsub { display: flex; align-items: center; gap: 4px; }
       .xsub label { font-size: 1.05rem; min-height: 38px; flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; overflow-wrap: anywhere; }
       .xsub input[type="checkbox"] { flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; accent-color: var(--bc); }
@@ -994,6 +999,7 @@
         <div class="row">
           <button type="button" id="badge"></button
           ><button type="button" id="cbtn" data-al="التقويم">📅</button
+          ><button type="button" id="frbtn">👥</button
           ><button type="button" id="pbtn" aria-label="مواقيت الصلاة / Prayer times">🕌</button
           ><button type="button" id="menubtn" aria-haspopup="dialog">☰</button>
         </div>
@@ -1015,6 +1021,8 @@
       <dialog id="drawer">
         <button type="button" data-go="y">🗓️ <span data-t="المهام السنوية"></span></button>
         <button type="button" data-go="n90">🔥 <span data-t="تحدي التسعين يوم"></span></button>
+        <button type="button" id="lifebtn">⏳ <span></span></button>
+        <button type="button" id="frmenu">👥 <span></span></button>
         <details><summary>⚙️ <span data-t="الإعدادات"></span></summary><button type="button" data-open="g" data-t="اللغة"></button><button type="button" data-open="a" data-t="الحساب"></button><button type="button" data-open="l" data-t="المظهر"></button><button type="button" data-open="t" data-t="التوقيت"></button><button type="button" data-open="n" data-t="الصلاة"></button></details>
         <button type="button" class="about" data-open="dev">👨‍💻 <span data-t="عن المبرمج"></span></button>
       </dialog>
@@ -2823,7 +2831,10 @@
         $("#status").textContent = tr(
           !ready
             ? "جاري التحميل..."
-            : note || (col ? "متزامن مع حسابك" : "محفوظ على هذا الجهاز فقط"),
+            : note ||
+                (auth
+                  ? (data.lang === "en" ? "Signed in ✅ " : "مسجل ✅ ") + (auth.email || "")
+                  : data.lang === "en" ? "Not signed in" : "غير مسجل"),
         );
         $("#nav").innerHTML = Object.entries(TABS)
           .map(
@@ -3326,13 +3337,13 @@
         if (!r.ok) throw j.error.message;
         return j;
       };
-      async function cloud(method, body) {
+      async function cloud(method, body, query = "") {
         const t = await post("https://securetoken.googleapis.com/v1/token", {
           grant_type: "refresh_token",
           refresh_token: auth.refresh,
         });
         const r = await fetch(
-          `https://firestore.googleapis.com/v1/projects/${FB_PROJECT}/databases/(default)/documents/users/${auth.uid}`,
+          `https://firestore.googleapis.com/v1/projects/${FB_PROJECT}/databases/(default)/documents/users/${auth.uid}${query}`,
           {
             method,
             headers: { Authorization: "Bearer " + t.id_token, "Content-Type": "application/json" },
@@ -3343,17 +3354,13 @@
         if (!r.ok) throw r.status;
         return { token: t.id_token, doc: await r.json() };
       }
-      const upload = () =>
-        cloud("PATCH", {
-          fields: { data: { stringValue: JSON.stringify({ ...data, loc: undefined }) } },
-        });
       const beforeMail = save;
       save = () => {
         data.updated = Date.now();
         beforeMail();
         if (auth) {
           clearTimeout(mTimer);
-          mTimer = setTimeout(() => upload().catch(() => asay("تعذر الحفظ في حسابك.")), 4000);
+          mTimer = setTimeout(() => sync().catch(() => asay("تعذر الحفظ في حسابك.")), 3000);
         }
       };
       document.querySelectorAll("[data-mail]").forEach(
@@ -3377,9 +3384,7 @@
               });
               auth = { uid: u.localId, refresh: u.refreshToken, email };
               try {
-                const old = await cloud("GET");
-                if (old) restore(JSON.parse(old.doc.fields.data.stringValue));
-                await upload();
+                await sync(true);
               } catch (e) {
                 auth = null;
                 throw e;
@@ -3399,12 +3404,13 @@
         if (!auth) return asay("ما فيه حساب إيميل مسجل.");
         try {
           clearTimeout(mTimer);
-          await upload();
+          await sync();
         } catch (e) {
           return asay("تعذر الحفظ، ما تم الخروج.");
         }
         auth = null;
         localStorage.removeItem(AKEY);
+        localStorage.removeItem(BKEY);
         if (fbAuth) fbMod.signOut(fbAuth);
         data.goals.slice().forEach((g) => drop(g.id));
         data = { goals: [], dark: data.dark, lang: data.lang };
@@ -3471,9 +3477,7 @@
           const u = (await fbMod.signInWithPopup(fbAuth, new fbMod.GoogleAuthProvider())).user;
           auth = { uid: u.uid, refresh: u.refreshToken, email: u.email };
           try {
-            const old = await cloud("GET");
-            if (old) restore(JSON.parse(old.doc.fields.data.stringValue));
-            await upload();
+            await sync(true);
           } catch (e) {
             auth = null;
             throw e;
@@ -3490,33 +3494,147 @@
       $("#gconnect").onclick = async () => {
         if (await googleSignIn()) render();
       };
-      // عند فتح التطبيق: ناخذ نسخة السحابة لو كانت أحدث
-      let pulled = false;
-      async function pull() {
-        if (pulled || !auth || !ready) return;
-        pulled = true;
-        try {
+      // ===== المزامنة بين الأجهزة =====
+      // دمج ثلاثي: نقارن الجهاز والسحابة بآخر نسخة اتفقوا عليها (base)،
+      // فكل تعديل أو حذف من أي جهاز يبقى.
+      const BKEY = "ahdaf-base";
+      const same = (a, b) => stable(a) === stable(b);
+      const stable = (v) =>
+        JSON.stringify(v, (k, x) =>
+          x && typeof x === "object" && !Array.isArray(x)
+            ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1)))
+            : x,
+        );
+      const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+      const isSet = (v) => Array.isArray(v) && v.every((x) => typeof x !== "object");
+      // mine: هل نسخة الجهاز هي الأحدث؟ تستخدم فقط لو الجهازين عدّلوا نفس القيمة
+      function merge3(base, local, remote, mine) {
+        if (same(local, remote)) return local;
+        if (same(local, base)) return remote;
+        if (same(remote, base)) return local;
+        if (isObj(local) && isObj(remote)) {
+          const out = {};
+          new Set([...Object.keys(local), ...Object.keys(remote)]).forEach((k) => {
+            const v = merge3(isObj(base) ? base[k] : undefined, local[k], remote[k], mine);
+            if (v !== undefined) out[k] = v;
+          });
+          return out;
+        }
+        if (isSet(local) && isSet(remote)) {
+          const old = isSet(base) ? base : [];
+          return [...new Set([...local, ...remote])].filter(
+            (x) => !old.includes(x) || (local.includes(x) && remote.includes(x)),
+          );
+        }
+        // حذف في جهاز وتعديل في الثاني: التعديل يبقى
+        if (local === undefined) return remote;
+        if (remote === undefined) return local;
+        return mine ? local : remote;
+      }
+      // المهام تتحول لقاموس بالمعرّف عشان تندمج وحدة وحدة
+      const pack = (d) => {
+        const { goals = [], loc, updated, ...rest } = d;
+        return JSON.parse(
+          JSON.stringify({ ...rest, goals: Object.fromEntries(goals.map((g) => [g.id, g])) }),
+        );
+      };
+      const unpack = (p) => ({
+        ...p,
+        goals: Object.values(p.goals || {})
+          .filter((g) => g && /^[a-z0-9]+$/i.test(g.id) && g.prog)
+          .sort((a, b) => (a.id < b.id ? -1 : 1)),
+      });
+      // ما نغيّر البيانات والمستخدم يكتب
+      const busy = () =>
+        adding ||
+        editing ||
+        !!document.activeElement?.closest?.("input,textarea,select") ||
+        !!document.querySelector("dialog[open]:not(#welcome)");
+      function adopt(next) {
+        const { loc } = data,
+          before = data.goals;
+        data = { ...next, loc, updated: Date.now() };
+        if (col) {
+          const ids = new Set(data.goals.map((g) => g.id));
+          before.forEach((g) => !ids.has(g.id) && drop(g.id));
+          data.goals.forEach(put);
+        }
+        beforeMail();
+        render();
+      }
+      async function runSync(first) {
+        if (!auth || !ready) return;
+        const uid = auth.uid;
+        for (let i = 0; i < 4; i++) {
           const r = await cloud("GET");
-          if (!r) return;
-          const c = JSON.parse(r.doc.fields.data.stringValue);
-          if ((c.updated || 0) > (data.updated || 0)) {
-            // نسخة السحابة أحدث: تحل محل المحلية بالكامل عشان المحذوف ما يرجع
-            const old = data.goals;
-            old.forEach((g) => drop(g.id));
-            data.goals = [];
+          if (!auth || auth.uid !== uid) return;
+          const remote = r && JSON.parse(r.doc.fields.data.stringValue),
+            snapshot = pack(data),
+            stamp = data.updated || 0;
+          let saved = null;
+          try {
+            saved = JSON.parse(localStorage.getItem(BKEY));
+          } catch (e) {}
+          const base = saved && saved.uid === uid ? saved.data : null;
+          let next = snapshot;
+          if (remote) {
+            const theirs = pack({ goals: [], ...remote }),
+              mine = stamp > (remote.updated || 0);
+            // أول مرة بعد التحديث بدون base: النسخة الأحدث تفوز كاملة (مثل السابق)
+            if (base) next = merge3(base, snapshot, theirs, mine);
+            else if (first) next = merge3({}, snapshot, theirs, false);
+            else next = mine ? snapshot : theirs;
+          }
+          if (!remote || !same(next, pack({ goals: [], ...remote }))) {
             try {
-              restore(c);
+              // الشرط يمنع الكتابة فوق تعديل وصل من جهاز ثاني بعد القراءة
+              await cloud(
+                "PATCH",
+                {
+                  fields: {
+                    data: {
+                      stringValue: JSON.stringify({ ...unpack(next), updated: Date.now() }),
+                    },
+                  },
+                },
+                r
+                  ? "?currentDocument.updateTime=" + encodeURIComponent(r.doc.updateTime)
+                  : "?currentDocument.exists=false",
+              );
             } catch (e) {
-              data.goals = old;
-              old.forEach(put);
+              if (e === 400 || e === 409 || e === 412) continue;
               throw e;
             }
           }
-        } catch (e) {
-          pulled = false;
+          if (!auth || auth.uid !== uid) return;
+          if (!same(next, snapshot)) {
+            if (busy() && !first) return; // نعيد المحاولة لاحقاً بدون ما نحرك base
+            // لو تغير شي على الجهاز أثناء الرفع ندمجه بعد
+            adopt(unpack(merge3(snapshot, pack(data), next, true)));
+          }
+          localStorage.setItem(BKEY, JSON.stringify({ uid, data: next }));
+          return;
         }
+        throw new Error("sync conflict");
       }
-      setInterval(pull, 2000);
+      let syncing = Promise.resolve();
+      const sync = (first) => {
+        const run = syncing.then(() => runSync(first));
+        syncing = run.catch(() => {});
+        return run;
+      };
+      // عند الفتح، والرجوع للتطبيق، ورجوع النت، وكل دقيقتين
+      let synced = false;
+      const auto = () => {
+        if (!document.hidden) sync().then(() => (synced = true), () => {});
+      };
+      const opener = setInterval(() => {
+        if (synced || (ready && !auth)) return clearInterval(opener);
+        auto();
+      }, 2000);
+      setInterval(auto, 120000);
+      document.addEventListener("visibilitychange", auto);
+      addEventListener("online", auto);
       // ===== شاشة أول دخول =====
       const W = $("#welcome");
       let wstep = 1,
@@ -3920,12 +4038,14 @@
       };
       // ===== حذف الحساب =====
       async function wipe() {
+        if (auth && data.code) await cardReq("DELETE", data.code);
         await deleteMail();
         await queue;
         if (col) for (const g of data.goals) await col.doc(g.id).delete();
         save = () => {};
         localStorage.removeItem(KEY);
         localStorage.removeItem("xbgimg");
+        localStorage.removeItem(BKEY);
         location.reload();
       }
       $("#delacc").onclick = (e) => {
@@ -4393,6 +4513,58 @@
         return size ? `filter:drop-shadow(0 0 ${size / 2}px ${col}aa) drop-shadow(0 0 ${size}px ${col}66);` : "";
       };
       // بطاقة المهمة داخل الفقاعة: تفاصيل ومهام أصغر
+      // ربط المهمة السنوية بمهمة يومية أو أسبوعية
+      const xchild = (g) => data.goals.find((x) => x.yg === g.id);
+      function xsync() {
+        let changed = false;
+        data.goals.forEach((g) => {
+          if (g.type !== "y" || !g.link) return;
+          const c = xchild(g);
+          if (!c) {
+            g.link = "";
+            g.target = g.orig?.target || 1;
+            g.prog = { ...(g.orig?.prog || {}) };
+            changed = true;
+            return;
+          }
+          const n = Object.keys(c.prog).filter((d) => d.startsWith(g.key) && c.prog[d] >= c.target).length;
+          if (g.prog[g.key] !== n) {
+            g.prog[g.key] = n;
+            changed = true;
+          }
+        });
+        if (changed) save();
+      }
+      function xlink(g, type) {
+        const today = iso(new Date()),
+          old = xchild(g);
+        if (g.link && old) {
+          if (old.own) {
+            delete old.yg;
+            delete old.own;
+          } else old.end = add(today, -1);
+        }
+        if (!g.link) g.orig = { target: g.target, prog: { ...g.prog } };
+        g.link = type;
+        if (!type) {
+          g.target = g.orig.target;
+          g.prog = { ...g.orig.prog };
+        } else {
+          const y = Number(g.key);
+          g.target = type === "w" ? 52 : (y % 4 === 0 && y % 100) || y % 400 === 0 ? 366 : 365;
+          let c = old && old.yg && old.type === type ? old : null;
+          if (!c) {
+            if (old) delete old.yg;
+            const start = today.startsWith(g.key) ? today : g.key + "-01-01";
+            c = { id: "yl" + Date.now(), yg: g.id, type, key: keyOf(type, start), prog: {}, title: g.title, cat: g.cat, target: 1, unit: "", check: true, repeat: true, emoji: g.emoji || "" };
+            if (type === "d") Object.assign(c, { days: [0, 1, 2, 3, 4, 5, 6], pray: "", time: "", auto: false });
+            data.goals.push(c);
+          }
+          c.end = g.key + "-12-31";
+        }
+        save();
+        render();
+      }
       const xsubed = new Set();
       function xcard(el, k) {
         const g = data.goals.find((x) => String(x.id) === el.dataset.id);
@@ -4406,7 +4578,7 @@
           save();
           render();
         };
-        const add = () => {
+        const addSub = () => {
           const t = d.querySelector(".xnewsub:not([data-ed])").value.trim();
           if (!t) return;
           (g.subs || (g.subs = [])).push({ t, done: false });
@@ -4429,10 +4601,10 @@
           commit();
         });
         d.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" && e.target.matches(".xnewsub:not([data-ed])")) add();
+          if (e.key === "Enter" && e.target.matches(".xnewsub:not([data-ed])")) addSub();
         });
         d.addEventListener("click", (e) => {
-          if (e.target.dataset.add !== undefined) add();
+          if (e.target.dataset.add !== undefined) addSub();
           else if (e.target.dataset.edsub !== undefined) {
             if (xsubed.delete(g.id)) g.subs = g.subs.filter((x) => x.t.trim());
             else xsubed.add(g.id);
@@ -4443,7 +4615,35 @@
             commit();
           }
         });
+        if (!(g.subs || []).length) {
+          const line = document.createElement("div");
+          line.className = el.querySelector(".more") ? "xlink" : "xlink hide";
+          line.innerHTML = `<span class="mu">${xl("تتكرر", "Repeats")}</span>` + [["", "لا", "No"], ["d", "يومياً", "Daily"], ["w", "أسبوعياً", "Weekly"]].map(([v, a, e]) => `<button type="button" data-link="${v}" class="${(g.link || "") === v ? "on" : ""}">${xl(a, e)}</button>`).join("");
+          d.prepend(line);
+          const c = g.link && xchild(g);
+          if (c) {
+            const done = g.prog[k] || 0,
+              step = g.link === "w" ? 7 : 1;
+            let passed = 0;
+            const first = keyOf(g.link, g.key + "-01-01"),
+              last = keyOf(g.link, iso(new Date()));
+            for (let x = c.key > first ? c.key : first; x <= last && (!c.end || x <= c.end) && x <= g.key + "-12-31"; x = add(x, step)) if (onDay(c, x)) passed++;
+            const unit = g.link === "w" ? xl("أسبوع", "weeks") : xl("يوم", "days");
+            line.insertAdjacentHTML("afterend", `<div>${xl("من السنة", "Of the year")}: ${done} ${xl("من", "of")} ${g.target} ${unit}<br>${xl("التزامك", "Consistency")}: ${passed ? Math.round((done / passed) * 100) : 0}%</div>`);
+            d.querySelector(".xnewsub").parentElement.classList.add("hide");
+          }
+        }
+        d.addEventListener("click", (e) => {
+          const v = e.target.dataset.link;
+          if (v !== undefined && v !== (g.link || "")) xlink(g, v);
+        });
         el.append(d);
+        if (g.link) {
+          el.querySelectorAll(".more [data-prog], .more [data-prog] ~ .mu").forEach((x) => x.classList.add("hide"));
+          const tick = el.querySelector(".tick");
+          tick.disabled = true;
+          tick.style.opacity = 0.35;
+        }
         if (!(g.subs || []).length) return;
         // النسبة تنحسب من المهام الصغيرة، فعلامة الصح مقفلة لين تخلص كلها
         el.querySelectorAll(".more [data-prog], .more [data-prog] ~ .mu").forEach((x) => x.classList.add("hide"));
@@ -4869,6 +5069,589 @@
             if (!calm()) setTimeout(() => b.isConnected && xpop(b), burst ? 1200 : 0);
           }
         });
+      };
+      render();
+      // ===== تكبير وتصغير خريطة السنة بإصبعين =====
+      let pinch = null;
+      const gap = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+      document.addEventListener("touchstart", (e) => {
+        const box = document.querySelector(".xpan > .xmap");
+        if (!box || e.touches.length !== 2) return;
+        pinch = { box, d: gap(e.touches) || 1, z: xo().zm || 100 };
+        pinch.now = pinch.z;
+        box.parentElement.onpointermove = null;
+      }, { capture: true, passive: true });
+      document.addEventListener("touchmove", (e) => {
+        if (!pinch || e.touches.length !== 2) return;
+        e.preventDefault();
+        pinch.now = Math.max(25, Math.min(200, (pinch.z * gap(e.touches)) / pinch.d));
+        const pan = pinch.box.parentElement;
+        pinch.box.style.width = (pinch.box.dataset.w * pinch.now) / 100 + "px";
+        pan.scrollLeft = (pan.scrollWidth - pan.clientWidth) / 2;
+        pan.scrollTop = (pan.scrollHeight - pan.clientHeight) / 2;
+      }, { capture: true, passive: false });
+      const endPinch = () => {
+        if (!pinch) return;
+        xo().zm = Math.round(pinch.now);
+        pinch = null;
+        save();
+        render();
+      };
+      document.addEventListener("touchend", endPinch, true);
+      document.addEventListener("touchcancel", endPinch, true);
+
+      const linkRender = render;
+      render = function () {
+        xsync();
+        linkRender.apply(this, arguments);
+      };
+
+      // ===== من اليومية أو الأسبوعية إلى السنوية =====
+      function xadopt(c, cat) {
+        const year = keyOf("y", day);
+        let total = 52;
+        if (c.type === "d") {
+          total = 0;
+          for (let x = year + "-01-01"; x.startsWith(year); x = add(x, 1)) if (onDay(c, x)) total++;
+        }
+        const g = { id: "ya" + Date.now(), type: "y", key: year, title: c.title, cat, target: total, unit: "", check: true, repeat: false, prog: {}, emoji: c.emoji || "", link: c.type, orig: { target: 1, prog: {} } };
+        data.goals.push(g);
+        c.yg = g.id;
+        c.own = true;
+        save();
+        render();
+      }
+      const adoptRender = render;
+      render = function () {
+        adoptRender.apply(this, arguments);
+        if (tab !== "d" && tab !== "w") return;
+        document.querySelectorAll("#main .task[data-id]").forEach((el) => {
+          const c = data.goals.find((x) => String(x.id) === el.dataset.id),
+            more = el.querySelector(".more");
+          if (!c || !more || !c.repeat || c.type !== tab) return;
+          const line = document.createElement("div");
+          line.className = "row";
+          line.addEventListener("click", (e) => e.stopPropagation());
+          if (data.goals.some((x) => x.id === c.yg)) line.innerHTML = `<span class="mu">${xl("مضافة للسنوية ✓", "In yearly ✓")}</span>`;
+          else {
+            const open = document.createElement("button");
+            open.type = "button";
+            open.textContent = xl("أضفها للسنوية", "Add to yearly");
+            open.onclick = () => {
+              const names = [...new Set([c.cat, ...list("y", keyOf("y", day)).map((g) => g.cat)])];
+              line.innerHTML = `<span class="mu">${xl("اختر الفقاعة", "Pick a bubble")}</span>`;
+              names.forEach((n) => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.textContent = tr(n);
+                b.onclick = () => xadopt(c, n);
+                line.append(b);
+              });
+            };
+            line.append(open);
+          }
+          more.after(line);
+        });
+      };
+
+      // ===== الرجوع: زر الجوال أو السحب من طرف الشاشة =====
+      const snap = () => JSON.stringify([tab, xopen, xsel, xedit, xnew, adding, devOpen]);
+      const hist = [snap()];
+      let at = 0,
+        restoring = false;
+      history.replaceState({ at }, "");
+      const navRender = render;
+      render = function () {
+        navRender.apply(this, arguments);
+        const now = snap();
+        if (restoring || now === hist[at]) return;
+        if (at && now === hist[at - 1]) return history.back();
+        hist.length = ++at;
+        hist.push(now);
+        history.pushState({ at }, "");
+      };
+      addEventListener("popstate", (e) => {
+        const to = e.state?.at ?? 0;
+        if (!hist[to]) return;
+        const open = document.querySelector("dialog[open]");
+        if (open && to < at) {
+          open.close();
+          return history.forward();
+        }
+        at = to;
+        if (hist[at] === snap()) return;
+        [tab, xopen, xsel, xedit, xnew, adding, devOpen] = JSON.parse(hist[at]);
+        editing = null;
+        xone = null;
+        restoring = true;
+        render();
+        restoring = false;
+      });
+      // تطبيق الآيفون المثبت ما فيه سحبة رجوع، فنضيفها
+      if (navigator.standalone) {
+        let edge = null;
+        document.addEventListener("touchstart", (e) => {
+          const x = e.touches[0].clientX;
+          edge = e.touches.length === 1 && (x < 24 || x > innerWidth - 24) ? x : null;
+          if (edge !== null) e.stopPropagation();
+        }, { capture: true, passive: true });
+        document.addEventListener("touchend", (e) => {
+          if (edge !== null && at && Math.abs(e.changedTouches[0].clientX - edge) > 70) history.back();
+          edge = null;
+        }, true);
+      }
+      // رسالة وآية لكل عمر من 10 إلى 80: [الرسالة، الآية، المرجع]
+      const AGE_MSGS = {
+        10: ["سؤالك الكثير بداية علمك.", "﴿وَقُل رَّبِّ زِدۡنِي عِلۡمٗا﴾", "(طه: 114)"],
+        11: ["جرب شي جديد، يمكن يصير هوايتك.", "﴿وَأَحۡسِنُوٓاْۚ إِنَّ ٱللَّهَ يُحِبُّ ٱلۡمُحۡسِنِينَ﴾", "(البقرة: 195)"],
+        12: ["غلطتك اليوم درس ينفعك بكرة.", "﴿إِنَّ ٱلۡحَسَنَٰتِ يُذۡهِبۡنَ ٱلسَّيِّـَٔاتِۚ﴾", "(هود: 114)"],
+        13: ["أنت تتغير، وهذا طبيعي وحلو.", "﴿إِنَّ ٱللَّهَ لَا يُغَيِّرُ مَا بِقَوۡمٍ حَتَّىٰ يُغَيِّرُواْ مَا بِأَنفُسِهِمۡۗ﴾", "(الرعد: 11)"],
+        14: ["اختر أصحاب يطلعون أحسن ما فيك.", "﴿وَكُونُواْ مَعَ ٱلصَّـٰدِقِينَ﴾", "(التوبة: 119)"],
+        15: ["عادة صغيرة الحين تفرق كثير بعدين.", "﴿ٱسۡتَعِينُواْ بِٱلصَّبۡرِ وَٱلصَّلَوٰةِۚ﴾", "(البقرة: 153)"],
+        16: ["لا تقارن بدايتك بنهاية غيرك.", "﴿وَلَا تَتَمَنَّوۡاْ مَا فَضَّلَ ٱللَّهُ بِهِۦ بَعۡضَكُمۡ عَلَىٰ بَعۡضٖۚ﴾", "(النساء: 32)"],
+        17: ["حلمك يستاهل تتعب له.", "﴿وَأَن لَّيۡسَ لِلۡإِنسَٰنِ إِلَّا مَا سَعَىٰ﴾", "(النجم: 39)"],
+        18: ["باب جديد انفتح، ادخله بثقة.", "﴿فَإِذَا عَزَمۡتَ فَتَوَكَّلۡ عَلَى ٱللَّهِۚ﴾", "(آل عمران: 159)"],
+        19: ["ما يضر تغير رأيك إذا عرفت أكثر.", "﴿وَعَسَىٰٓ أَن تَكۡرَهُواْ شَيۡـٔٗا وَهُوَ خَيۡرٞ لَّكُمۡۖ﴾", "(البقرة: 216)"],
+        20: ["عشرينك بدأت، جرب وتعلم.", "﴿وَأَنَّ سَعۡيَهُۥ سَوۡفَ يُرَىٰ﴾", "(النجم: 40)"],
+        21: ["الخطوة الصغيرة أحسن من الانتظار.", "﴿مَنۡ عَمِلَ صَٰلِحٗا﴾", "(النحل: 97)"],
+        22: ["شهادتك بداية، وتعلمك مستمر.", "﴿عَلَّمَ ٱلۡإِنسَٰنَ مَا لَمۡ يَعۡلَمۡ﴾", "(العلق: 5)"],
+        23: ["ما أحد يعرف كل شي من أول.", "﴿وَفَوۡقَ كُلِّ ذِي عِلۡمٍ عَلِيمٞ﴾", "(يوسف: 76)"],
+        24: ["اصبر على البدايات، كلها صعبة.", "﴿إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرٗا﴾", "(الشرح: 6)"],
+        25: ["ربع قرن، وقدامك قصص كثيرة.", "﴿وَمَن يَتَوَكَّلۡ عَلَى ٱللَّهِ فَهُوَ حَسۡبُهُۥٓۚ﴾", "(الطلاق: 3)"],
+        26: ["ابنِ صحتك وأنت تقدر.", "﴿لَا يُكَلِّفُ ٱللَّهُ نَفۡسًا إِلَّا وُسۡعَهَاۚ﴾", "(البقرة: 286)"],
+        27: ["قل \"لا\" للي يسرق وقتك.", "﴿وَٱلَّذِينَ هُمۡ عَنِ ٱللَّغۡوِ مُعۡرِضُونَ﴾", "(المؤمنون: 3)"],
+        28: ["ثباتك أهم من حماسك.", "﴿إِنَّ ٱلَّذِينَ قَالُواْ رَبُّنَا ٱللَّهُ ثُمَّ ٱسۡتَقَٰمُواْ﴾", "(فصلت: 30)"],
+        29: ["ما أنت متأخر، لك طريقك.", "﴿لَا تَقۡنَطُواْ مِن رَّحۡمَةِ ٱللَّهِۚ﴾", "(الزمر: 53)"],
+        30: ["الثلاثين بداية وعي، مو نهاية شباب.", "﴿يَرۡفَعِ ٱللَّهُ ٱلَّذِينَ ءَامَنُواْ مِنكُمۡ وَٱلَّذِينَ أُوتُواْ ٱلۡعِلۡمَ دَرَجَٰتٖۚ﴾", "(المجادلة: 11)"],
+        31: ["اعرف وش يهمك، واترك الباقي.", "﴿وَتَوَاصَوۡاْ بِٱلۡحَقِّ وَتَوَاصَوۡاْ بِٱلصَّبۡرِ﴾", "(العصر: 3)"],
+        32: ["وقتك مع أهلك ما يتعوض.", "﴿قُوٓاْ أَنفُسَكُمۡ وَأَهۡلِيكُمۡ نَارٗا﴾", "(التحريم: 6)"],
+        33: ["اللي تعلمته يستاهل تعلمه غيرك.", "﴿وَتَعَاوَنُواْ عَلَى ٱلۡبِرِّ وَٱلتَّقۡوَىٰۖ﴾", "(المائدة: 2)"],
+        34: ["راحتك جزء من إنجازك.", "﴿وَلَا تَنسَ نَصِيبَكَ مِنَ ٱلدُّنۡيَاۖ﴾", "(القصص: 77)"],
+        35: ["غيّر اللي ما يناسبك، تقدر.", "﴿ٱصۡبِرُواْ وَصَابِرُواْ﴾", "(آل عمران: 200)"],
+        36: ["النجاح الهادي نجاح بعد.", "﴿وَمَا تُقَدِّمُواْ لِأَنفُسِكُم مِّنۡ خَيۡرٖ تَجِدُوهُ عِندَ ٱللَّهِۗ﴾", "(البقرة: 110)"],
+        37: ["ارجع لهواية اشتقت لها.", "﴿أَلَا بِذِكۡرِ ٱللَّهِ تَطۡمَئِنُّ ٱلۡقُلُوبُ﴾", "(الرعد: 28)"],
+        38: ["صحتك اليوم هدية لنفسك بكرة.", "﴿وَلَا تُلۡقُواْ بِأَيۡدِيكُمۡ إِلَى ٱلتَّهۡلُكَةِ﴾", "(البقرة: 195)"],
+        39: ["احتفل بكم وصلت قبل تكمل.", "﴿لَئِن شَكَرۡتُمۡ لَأَزِيدَنَّكُمۡۖ﴾", "(إبراهيم: 7)"],
+        40: ["الأربعين قوة: خبرة وباقي همة.", "﴿رَبِّ أَوۡزِعۡنِيٓ أَنۡ أَشۡكُرَ نِعۡمَتَكَ﴾", "(الأحقاف: 15)"],
+        41: ["ابدأ المشروع اللي أجلته.", "﴿وَمَن يَتَّقِ ٱللَّهَ يَجۡعَل لَّهُۥ مَخۡرَجٗا﴾", "(الطلاق: 2)"],
+        42: ["هدوءك صار من حكمتك.", "﴿هُوَ ٱلَّذِيٓ أَنزَلَ ٱلسَّكِينَةَ فِي قُلُوبِ ٱلۡمُؤۡمِنِينَ﴾", "(الفتح: 4)"],
+        43: ["اسمع أكثر، وبتشوف أوضح.", "﴿ٱلَّذِينَ يَسۡتَمِعُونَ ٱلۡقَوۡلَ فَيَتَّبِعُونَ أَحۡسَنَهُۥٓ﴾", "(الزمر: 18)"],
+        44: ["سامح، وخفف الحمل.", "﴿وَلۡيَعۡفُواْ وَلۡيَصۡفَحُوٓاْۗ﴾", "(النور: 22)"],
+        45: ["نص الطريق فرصة ترتب وجهتك.", "﴿فَٱسۡتَبِقُواْ ٱلۡخَيۡرَٰتِۚ﴾", "(البقرة: 148)"],
+        46: ["تعلم شي يفاجئ اللي حولك.", "﴿وَيَخۡلُقُ مَا لَا تَعۡلَمُونَ﴾", "(النحل: 8)"],
+        47: ["كن السند اللي كنت تتمناه.", "﴿وَمَنۡ أَحۡيَاهَا فَكَأَنَّمَآ أَحۡيَا ٱلنَّاسَ جَمِيعٗاۚ﴾", "(المائدة: 32)"],
+        48: ["أجمل الأشياء تبي وقت.", "﴿فَٱصۡبِرۡ صَبۡرٗا جَمِيلًا﴾", "(المعارج: 5)"],
+        49: ["جهز لخمسينك حلم جديد.", "﴿وَلَسَوۡفَ يُعۡطِيكَ رَبُّكَ فَتَرۡضَىٰٓ﴾", "(الضحى: 5)"],
+        50: ["خمسين سنة خبرة، استثمرها.", "﴿إِنَّا لَا نُضِيعُ أَجۡرَ مَنۡ أَحۡسَنَ عَمَلًا﴾", "(الكهف: 30)"],
+        51: ["وقتك ثمين، عطه اللي يستاهل.", "﴿وَأَنفِقُواْ مِن مَّا رَزَقۡنَٰكُم﴾", "(المنافقون: 10)"],
+        52: ["امشِ كل يوم، وجسمك يشكرك.", "﴿فَٱمۡشُواْ فِي مَنَاكِبِهَا﴾", "(الملك: 15)"],
+        53: ["حكايتك تلهم، احكها.", "﴿وَأَمَّا بِنِعۡمَةِ رَبِّكَ فَحَدِّثۡ﴾", "(الضحى: 11)"],
+        54: ["صاحب قديم ينتظر اتصالك.", "﴿وَٱلصَّاحِبِ بِٱلۡجَنۢبِ﴾", "(النساء: 36)"],
+        55: ["ما زال فيك أول مرة.", "﴿لَعَلَّ ٱللَّهَ يُحۡدِثُ بَعۡدَ ذَٰلِكَ أَمۡرٗا﴾", "(الطلاق: 1)"],
+        56: ["ازرع اليوم ظل لغيرك.", "﴿وَنَكۡتُبُ مَا قَدَّمُواْ وَءَاثَٰرَهُمۡۚ﴾", "(يس: 12)"],
+        57: ["استمتع بالطريق، مو بس الوصول.", "﴿وَسَبِّحۡ بِحَمۡدِ رَبِّكَ قَبۡلَ طُلُوعِ ٱلشَّمۡسِ﴾", "(طه: 130)"],
+        58: ["علمك يكبر كل ما شاركته.", "﴿وَمَن يُؤۡتَ ٱلۡحِكۡمَةَ فَقَدۡ أُوتِيَ خَيۡرٗا كَثِيرٗاۗ﴾", "(البقرة: 269)"],
+        59: ["اختم العقد بشي تفتخر فيه.", "﴿فَمَن يَعۡمَلۡ مِثۡقَالَ ذَرَّةٍ خَيۡرٗا يَرَهُۥ﴾", "(الزلزلة: 7)"],
+        60: ["بداية فصل جديد، اكتبه على كيفك.", "﴿فَإِذَا فَرَغۡتَ فَٱنصَبۡ﴾", "(الشرح: 7)"],
+        61: ["صار عندك وقت للي تحبه.", "﴿وَقُولُواْ لِلنَّاسِ حُسۡنٗا﴾", "(البقرة: 83)"],
+        62: ["كلمتك الطيبة تبقى.", "﴿كَلِمَةٗ طَيِّبَةٗ كَشَجَرَةٖ طَيِّبَةٍ أَصۡلُهَا ثَابِتٞ وَفَرۡعُهَا فِي ٱلسَّمَآءِ﴾", "(إبراهيم: 24)"],
+        63: ["تعلم من الصغار مثل ما تعلمهم.", "﴿هَلۡ أَتَّبِعُكَ عَلَىٰٓ أَن تُعَلِّمَنِ مِمَّا عُلِّمۡتَ رُشۡدٗا﴾", "(الكهف: 66)"],
+        64: ["حركتك اليومية عافية.", "﴿وَلَا تَنسَوُاْ ٱلۡفَضۡلَ بَيۡنَكُمۡۚ﴾", "(البقرة: 237)"],
+        65: ["خبرتك كنز، لا تخبيها.", "﴿وَذَكِّرۡ فَإِنَّ ٱلذِّكۡرَىٰ تَنفَعُ ٱلۡمُؤۡمِنِينَ﴾", "(الذاريات: 55)"],
+        66: ["اجمع أحبابك، أنت سبب اللمة.", "﴿وَأَصۡلِحُواْ ذَاتَ بَيۡنِكُمۡۖ﴾", "(الأنفال: 1)"],
+        67: ["الفضول يخليك شباب.", "﴿لَأٓيَٰتٖ لِّأُوْلِي ٱلۡأَلۡبَٰبِ﴾", "(آل عمران: 190)"],
+        68: ["دوّن ذكرياتك، أحد بيفرح فيها.", "﴿وَٱعۡبُدۡ رَبَّكَ حَتَّىٰ يَأۡتِيَكَ ٱلۡيَقِينُ﴾", "(الحجر: 99)"],
+        69: ["كل صباح فرصة جديدة.", "﴿إِنَّمَا يُوَفَّى ٱلصَّـٰبِرُونَ أَجۡرَهُم بِغَيۡرِ حِسَابٖ﴾", "(الزمر: 10)"],
+        70: ["سبعين حكاية وأكثر، والباقي أحلى.", "﴿وَلَلۡأٓخِرَةُ خَيۡرٞ لَّكَ مِنَ ٱلۡأُولَىٰ﴾", "(الضحى: 4)"],
+        71: ["وجودك بركة على من حولك.", "﴿وَجَعَلَنِي مُبَارَكًا أَيۡنَ مَا كُنتُ﴾", "(مريم: 31)"],
+        72: ["دعوة منك تسوى كثير.", "﴿ٱدۡعُونِيٓ أَسۡتَجِبۡ لَكُمۡۚ﴾", "(غافر: 60)"],
+        73: ["اضحك، العمر يحلو بالضحك.", "﴿وَأَنَّهُۥ هُوَ أَضۡحَكَ وَأَبۡكَىٰ﴾", "(النجم: 43)"],
+        74: ["علم حفيد مهارة تعرفها.", "﴿رَبَّنَا هَبۡ لَنَا مِنۡ أَزۡوَٰجِنَا وَذُرِّيَّـٰتِنَا قُرَّةَ أَعۡيُنٖ﴾", "(الفرقان: 74)"],
+        75: ["ربع قرن ثالث من العطاء.", "﴿لَن تَنَالُواْ ٱلۡبِرَّ حَتَّىٰ تُنفِقُواْ مِمَّا تُحِبُّونَۚ﴾", "(آل عمران: 92)"],
+        76: ["البساطة راحة، خذ نصيبك منها.", "﴿يُرِيدُ ٱللَّهُ بِكُمُ ٱلۡيُسۡرَ﴾", "(البقرة: 185)"],
+        77: ["أثرك ماشي في ناس كثير.", "﴿وَٱلۡبَٰقِيَٰتُ ٱلصَّـٰلِحَٰتُ خَيۡرٌ عِندَ رَبِّكَ ثَوَابٗا﴾", "(الكهف: 46)"],
+        78: ["قهوة مع من تحب تكفي يومك.", "﴿إِنَّمَا نُطۡعِمُكُمۡ لِوَجۡهِ ٱللَّهِ﴾", "(الإنسان: 9)"],
+        79: ["قلبك للحين يقدر يفرح ويفرّح.", "﴿قُلۡ بِفَضۡلِ ٱللَّهِ وَبِرَحۡمَتِهِۦ فَبِذَٰلِكَ فَلۡيَفۡرَحُواْ﴾", "(يونس: 58)"],
+        80: ["ثمانين من العطاء، وكل يوم نعمة.", "﴿هَلۡ جَزَآءُ ٱلۡإِحۡسَٰنِ إِلَّا ٱلۡإِحۡسَٰنُ﴾", "(الرحمن: 60)"],
+      };
+      // English: [message, Pickthall translation of the quoted part (public domain in the US), surah:verse]
+      const AGE_MSGS_EN = {
+        10: ["Your many questions are where your knowledge begins.", "My Lord! Increase me in knowledge", "20:114"],
+        11: ["Try something new, it might become your hobby.", "do good. Lo! Allah loveth the beneficent", "2:195"],
+        12: ["Today's mistake is a lesson for tomorrow.", "good deeds annul ill-deeds", "11:114"],
+        13: ["You're changing, and that's natural and good.", "Lo! Allah changeth not the condition of a folk until they (first) change that which is in their hearts", "13:11"],
+        14: ["Choose friends who bring out your best.", "be with the truthful", "9:119"],
+        15: ["A small habit now makes a big difference later.", "Seek help in steadfastness and prayer", "2:153"],
+        16: ["Don't compare your beginning with someone else's ending.", "And covet not the thing in which Allah hath made some of you excel others", "4:32"],
+        17: ["Your dream is worth working for.", "And that man hath only that for which he maketh effort", "53:39"],
+        18: ["A new door has opened. Walk in with confidence.", "And when thou art resolved, then put thy trust in Allah", "3:159"],
+        19: ["It's fine to change your mind when you learn more.", "but it may happen that ye hate a thing which is good for you", "2:216"],
+        20: ["Your twenties have begun. Try and learn.", "And that his effort will be seen", "53:40"],
+        21: ["A small step beats waiting.", "Whosoever doeth right", "16:97"],
+        22: ["Your degree is a start, and learning goes on.", "Teacheth man that which he knew not", "96:5"],
+        23: ["Nobody knows everything from the start.", "and over every lord of knowledge there is one more knowing", "12:76"],
+        24: ["Be patient with beginnings, they're all hard.", "Lo! with hardship goeth ease", "94:6"],
+        25: ["A quarter century, with many stories ahead.", "And whosoever putteth his trust in Allah, He will suffice him", "65:3"],
+        26: ["Build your health while you can.", "Allah tasketh not a soul beyond its scope", "2:286"],
+        27: ["Say \"no\" to what steals your time.", "And who shun vain conversation", "23:3"],
+        28: ["Consistency matters more than excitement.", "Lo! those who say: Our Lord is Allah, and afterward are upright", "41:30"],
+        29: ["You're not late. You have your own path.", "Despair not of the mercy of Allah", "39:53"],
+        30: ["Thirty is the start of awareness, not the end of youth.", "Allah will exalt those who believe among you, and those who have knowledge, to high ranks", "58:11"],
+        31: ["Know what matters to you and leave the rest.", "and exhort one another to truth and exhort one another to endurance", "103:3"],
+        32: ["Time with your family can't be replaced.", "Ward off from yourselves and your families a Fire", "66:6"],
+        33: ["What you learned is worth teaching others.", "help ye one another unto righteousness and pious duty", "5:2"],
+        34: ["Rest is part of achieving.", "and neglect not thy portion of the world", "28:77"],
+        35: ["You can change what doesn't suit you.", "Endure, outdo all others in endurance", "3:200"],
+        36: ["Quiet success is success too.", "and whatever of good ye send before (you) for your souls, ye will find it with Allah", "2:110"],
+        37: ["Go back to a hobby you miss.", "Verily in the remembrance of Allah do hearts find rest", "13:28"],
+        38: ["Your health today is a gift to your future self.", "be not cast by your own hands to ruin", "2:195"],
+        39: ["Celebrate how far you've come before going on.", "If ye give thanks, I will give you more", "14:7"],
+        40: ["Forty is strength: experience with energy to spare.", "My Lord! Arouse me that I may give thanks for the favour wherewith Thou hast favoured me", "46:15"],
+        41: ["Start the project you've been putting off.", "And whosoever keepeth his duty to Allah, Allah will appoint a way out for him", "65:2"],
+        42: ["Your calm has become part of your wisdom.", "He it is Who sent down peace of reassurance into the hearts of the believers", "48:4"],
+        43: ["Listen more and you'll see more clearly.", "Who hear advice and follow the best thereof", "39:18"],
+        44: ["Forgive, and lighten the load.", "Let them forgive and show indulgence", "24:22"],
+        45: ["Halfway is a chance to reset your direction.", "so vie with one another in good works", "2:148"],
+        46: ["Learn something that surprises those around you.", "And He createth that which ye know not", "16:8"],
+        47: ["Be the support you once wished for.", "and whoso saveth the life of one, it shall be as if he had saved the life of all mankind", "5:32"],
+        48: ["The most beautiful things take time.", "But be patient (O Muhammad) with a patience fair to see", "70:5"],
+        49: ["Have a new dream ready for your fifties.", "And verily thy Lord will give unto thee so that thou wilt be content", "93:5"],
+        50: ["Fifty years of experience: invest it.", "Lo! We suffer not the reward of one whose work is goodly to be lost", "18:30"],
+        51: ["Your time is precious. Give it to what deserves it.", "And spend of that wherewith We have provided you", "63:10"],
+        52: ["Walk every day and your body will thank you.", "so Walk in the paths thereof", "67:15"],
+        53: ["Your story inspires. Tell it.", "Therefor of the bounty of thy Lord be thy discourse", "93:11"],
+        54: ["An old friend is waiting for your call.", "and the fellow-traveller", "4:36"],
+        55: ["You still have first times ahead.", "it may be that Allah will afterward bring some new thing to pass", "65:1"],
+        56: ["Plant shade for others today.", "We record that which they send before (them, and their footprints)", "36:12"],
+        57: ["Enjoy the road, not just the arrival.", "celebrate the praise of thy Lord ere the rising of the sun", "20:130"],
+        58: ["Your knowledge grows every time you share it.", "and he unto whom wisdom is given, he truly hath received abundant good", "2:269"],
+        59: ["End the decade with something you're proud of.", "And whoso doeth good an atom's weight will see it then", "99:7"],
+        60: ["A new chapter begins. Write it your way.", "So when thou art relieved, still toil", "94:7"],
+        61: ["You now have time for what you love.", "and speak kindly to mankind", "2:83"],
+        62: ["Your kind words last.", "A goodly saying, as a goodly tree, its root set firm, its branches reaching into heaven", "14:24"],
+        63: ["Learn from the young as you teach them.", "May I follow thee, to the end that thou mayst teach me right conduct of that which thou hast been taught", "18:66"],
+        64: ["Daily movement keeps you well.", "And forget not kindness among yourselves", "2:237"],
+        65: ["Your experience is a treasure. Don't hide it.", "And warn, for warning profiteth believers", "51:55"],
+        66: ["Gather your loved ones. You're why they meet.", "and adjust the matter of your difference", "8:1"],
+        67: ["Curiosity keeps you young.", "are tokens (of His Sovereignty) for men of understanding", "3:190"],
+        68: ["Write down your memories. Someone will love reading them.", "And serve thy Lord till the Inevitable cometh unto thee", "15:99"],
+        69: ["Every morning is a new chance.", "Verily the steadfast will be paid their wages without stint", "39:10"],
+        70: ["Seventy stories and more, and the rest is even better.", "And verily the latter portion will be better for thee than the former", "93:4"],
+        71: ["Your presence is a blessing to those around you.", "And hath made me blessed wheresoever I may be", "19:31"],
+        72: ["A prayer from you is worth a lot.", "Pray unto Me and I will hear your prayer", "40:60"],
+        73: ["Laugh, life is sweeter with laughter.", "And that He it is who maketh laugh, and maketh weep", "53:43"],
+        74: ["Teach a grandchild a skill you know.", "Our Lord! Vouchsafe us comfort of our wives and of our offspring", "25:74"],
+        75: ["A third quarter century of giving.", "Ye will not attain unto piety until ye spend of that which ye love", "3:92"],
+        76: ["Simplicity is rest. Take your share of it.", "Allah desireth for you ease", "2:185"],
+        77: ["Your impact lives on in many people.", "But the good deeds which endure are better in thy Lord's sight for reward", "18:46"],
+        78: ["Coffee with someone you love is enough for a day.", "We feed you, for the sake of Allah only", "76:9"],
+        79: ["Your heart can still rejoice and bring joy.", "In the bounty of Allah and in His mercy: therein let them rejoice", "10:58"],
+        80: ["Eighty years of giving, and every day is a blessing.", "Is the reward of goodness aught save goodness", "55:60"],
+      };
+      // ===== حياتك بالأسابيع =====
+      const life = document.createElement("dialog");
+      life.style.cssText = "width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border:0;overflow:auto;box-sizing:border-box;background:var(--bg,var(--card));color:var(--tx);padding:calc(12px + env(safe-area-inset-top,0px)) max(14px,calc(50% - 230px)) calc(16px + env(safe-area-inset-bottom,0px));text-align:center";
+      // رجوع الجوال يسكر الصفحة
+      addEventListener("popstate", (e) => {
+        if (life.open && !e.state?.life) life.close();
+      });
+      life.addEventListener("close", () => {
+        if (history.state?.life) history.back();
+      });
+      document.body.append(life);
+      const lt = (a, e) => (data.lang === "en" ? e : a);
+      // رقم الأسبوع: صف لكل سنة من العمر و52 مربع في الصف
+      const weekNo = (birth, d) => {
+        const b = parse(birth);
+        let age = d.getFullYear() - b.getFullYear();
+        const bday = () => new Date(b.getFullYear() + age, b.getMonth(), b.getDate(), 12);
+        if (bday() > d) age--;
+        return age * 52 + Math.min(51, Math.floor((d - bday()) / 6048e5));
+      };
+      function drawLife() {
+        const birth = data.birth || "",
+          today = iso(new Date());
+        life.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 style="margin:0">${lt("حياتك بالأسابيع", "Your life in weeks")}</h2><button type="button">${lt("رجوع", "Back")}</button></div><label>${lt("تاريخ ميلادك", "Birth date")} <input type="date" min="1920-01-01" max="${today}" value="${birth}"></label><div class="lbody"></div>`;
+        life.querySelector("input").onchange = (e) => {
+          const v = e.target.value;
+          if (v && (v < "1920-01-01" || v > today)) return;
+          data.birth = v;
+          save();
+          drawLife();
+        };
+        life.querySelector("button").onclick = () => life.close();
+        if (!birth) return;
+        const total = 80 * 52,
+          now = weekNo(birth, parse(today)),
+          done = new Set();
+        data.goals.forEach((g) =>
+          Object.keys(g.prog).forEach((d) => {
+            if (d.length === 10 && d >= birth && g.prog[d] >= g.target) done.add(weekNo(birth, parse(d)));
+          }),
+        );
+        const body = life.querySelector(".lbody");
+        const age = Math.floor(now / 52),
+          quote = [
+            [18, "كل شي تتعلمه اليوم يكبر معك، جرب ولا تخاف تغلط.", "What you learn today grows with you. Try, and don't fear mistakes."],
+            [25, "ما يحتاج تعرف طريقك كله، يكفي تبدأ بخطوة.", "You don't need the whole path, just a first step."],
+            [35, "اللي تبنيه الحين بهدوء، بتسكن فيه بعدين.", "What you quietly build now, you will live in later."],
+            [45, "خبرتك صارت ثروة، وباقي فيك بدايات كثيرة.", "Your experience is wealth, with many beginnings left."],
+            [60, "ما فات الوقت، صرت تعرف وش يستاهل وقتك.", "It's not too late. You now know what deserves your time."],
+            [Infinity, "أثرك في الناس يكبر، وكل أسبوع فرصة تزيده.", "Your mark on people grows, and every week can add to it."],
+          ].find((q) => age < q[0]);
+        // الأعمار خارج 10–80 تبقى على الرسائل العامة
+        const en = data.lang === "en",
+          own = (en ? AGE_MSGS_EN : AGE_MSGS)[age];
+        const verse = !own
+          ? ""
+          : en
+            ? `<p style="font-size:1.1rem;line-height:1.8;margin:0">“${own[1]}”</p><p class="mu" style="margin-top:0">Quran ${own[2]} · Pickthall</p>`
+            : `<p lang="ar" style="font-family:Amiri,serif;font-size:1.35rem;line-height:2.2;margin:0">${own[1]}</p><p class="mu" style="margin-top:0">${own[2]}</p>`;
+        body.innerHTML = `<p style="font-size:1.15rem;font-weight:700;line-height:1.8">${own ? own[0] : lt(quote[1], quote[2])}</p>${verse}<p>${lt("عشت", "Lived")} <b>${now.toLocaleString("en")}</b> ${lt("أسبوع", "weeks")} • ${lt("الباقي تقريباً", "About left")} <b>${Math.max(0, total - now).toLocaleString("en")}</b></p><canvas width="560" height="3200" style="width:100%;height:auto;direction:ltr"></canvas><p class="mu">🟦 ${lt("عشته", "Lived")} • 🟨 ${lt("أنجزت فيه", "Achieved")} • ⬜ ${lt("هذا الأسبوع", "This week")}<br>${lt("افتراض 80 سنة، والأعمار بيد الله", "Assumes 80 years")}</p><p><b>${lt("هذا أسبوعك، وش تبي تسوي فيه؟", "This week is yours. What will you do with it?")}</b></p>`;
+        const c = body.querySelector("canvas").getContext("2d");
+        for (let i = 0; i < total; i++) {
+          const x = 40 + (i % 26) * 20 + 2,
+            y = Math.floor(i / 26) * 20 + 2;
+          if (i % 260 === 0) {
+            c.fillStyle = "#9aa6c8";
+            c.font = "18px sans-serif";
+            c.textAlign = "left";
+            c.fillText(i / 52, 2, y + 15);
+          }
+          c.fillStyle = done.has(i) ? "#f2c53d" : i < now ? "#5b96ff" : "rgba(150,165,210,.42)";
+          if (i === now) {
+            c.shadowColor = c.fillStyle = "#fff";
+            c.shadowBlur = 12;
+          }
+          c.fillRect(x, y, 16, 16);
+          c.shadowBlur = 0;
+        }
+      }
+      $("#lifebtn span").textContent = lt("حياتك بالأسابيع", "Life in weeks");
+      $("#lifebtn").onclick = () => {
+        $("#drawer").close();
+        drawLife();
+        life.showModal();
+        history.pushState({ at, life: 1 }, "");
+      };
+      // ===== الأصحاب ورمز الدعوة =====
+      // كل واحد له بطاقة cards/{الرمز} فيها الاسم والستريك والمستوى فقط. المهام ما تنرفع هنا.
+      const frd = document.createElement("dialog");
+      frd.style.cssText = life.style.cssText;
+      document.body.append(frd);
+      const CODE_RE = /^[A-HJ-NP-Z2-9]{8}$/,
+        newCode = () =>
+          [...crypto.getRandomValues(new Uint8Array(8))]
+            .map((n) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n % 32])
+            .join("");
+      async function cardReq(method, code, fields, query = "") {
+        const t = await post("https://securetoken.googleapis.com/v1/token", {
+          grant_type: "refresh_token",
+          refresh_token: auth.refresh,
+        });
+        const r = await fetch(
+          `https://firestore.googleapis.com/v1/projects/${FB_PROJECT}/databases/(default)/documents/cards/${code}${query}`,
+          {
+            method,
+            headers: { Authorization: "Bearer " + t.id_token, "Content-Type": "application/json" },
+            body: fields && JSON.stringify({ fields }),
+          },
+        );
+        if (r.status === 404) return null;
+        if (!r.ok) throw r.status;
+        return r.json();
+      }
+      const myCard = () => {
+        const s = score();
+        return { name: (data.name || lt("صاحب", "Friend")).slice(0, 30), streak: s.run, level: s.l };
+      };
+      let sent = "",
+        pubTimer = null;
+      async function publish(code = data.code, query = "") {
+        const c = myCard();
+        await cardReq(
+          "PATCH",
+          code,
+          {
+            uid: { stringValue: auth.uid },
+            name: { stringValue: c.name },
+            streak: { integerValue: String(c.streak) },
+            level: { integerValue: String(c.level) },
+            updated: { integerValue: String(Date.now()) },
+          },
+          query,
+        );
+        sent = code + JSON.stringify(c) + iso(new Date());
+      }
+      // يحدّث بطاقتك إذا تغير الستريك أو المستوى أو الاسم أو اليوم
+      function autoPublish() {
+        if (!ready || !auth || !data.code) return;
+        if (sent === data.code + JSON.stringify(myCard()) + iso(new Date())) return;
+        clearTimeout(pubTimer);
+        pubTimer = setTimeout(() => auth && data.code && publish().catch(() => {}), 3000);
+      }
+      const frError = () =>
+        lt("ما تم. تأكد من النت، أو من إعداد قواعد Firestore.", "That didn't work. Check your connection or the Firestore rules.");
+      const frMsg = (m) => {
+        const x = frd.querySelector(".fmsg");
+        if (x) x.textContent = m;
+      };
+      const seen = (t) => {
+        const n = Math.max(0, -daysTo(iso(new Date(t))));
+        return n === 0 ? lt("اليوم", "today") : n === 1 ? lt("أمس", "yesterday") : lt(`قبل ${n} يوم`, `${n} days ago`);
+      };
+      async function loadFriends() {
+        const box = frd.querySelector(".flist");
+        if (!box) return;
+        const codes = data.friends || [];
+        if (!codes.length) {
+          box.innerHTML = `<div class="card mu">${lt("ما أضفت أحد للحين. اطلب رمز صاحبك وحطه فوق.", "No friends yet. Ask for a friend's code and enter it above.")}</div>`;
+          return;
+        }
+        box.innerHTML = `<div class="card mu">${tr("جاري التحميل...")}</div>`;
+        const list = await Promise.all(
+          codes.map((code) =>
+            cardReq("GET", code).then(
+              (d) => ({ code, f: d && d.fields }),
+              () => ({ code, failed: true }),
+            ),
+          ),
+        );
+        const n = (v) => Number(v?.integerValue) || 0;
+        box.innerHTML = "";
+        list
+          .sort((a, b) => n(b.f?.streak) - n(a.f?.streak))
+          .forEach(({ code, f, failed }) => {
+            const row = document.createElement("div");
+            row.className = "card row";
+            row.innerHTML = f
+              ? `<div class="grow" style="text-align:start"><b>${esc(f.name?.stringValue || "")}</b><div class="mu">${lt("آخر تحديث", "Updated")}: ${seen(n(f.updated))}</div></div><b>🔥 ${n(f.streak)}</b><span>${lt("المستوى", "Level")} ${n(f.level)}</span>`
+              : `<div class="grow mu" style="text-align:start"><bdi>${code}</bdi> • ${failed ? lt("تعذر التحميل", "Could not load") : lt("الرمز ما عاد موجود", "This code no longer exists")}</div>`;
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "del";
+            del.textContent = "✕";
+            del.setAttribute("aria-label", tr("حذف"));
+            del.onclick = () => {
+              if (!del.dataset.sure) {
+                del.dataset.sure = 1;
+                del.textContent = tr("اضغط للتأكيد");
+                return;
+              }
+              data.friends = (data.friends || []).filter((x) => x !== code);
+              save();
+              loadFriends();
+            };
+            row.append(del);
+            box.append(row);
+          });
+      }
+      function drawFriends() {
+        const code = data.code || "";
+        frd.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 style="margin:0">👥 ${lt("الأصحاب", "Friends")}</h2><button type="button" class="fback">${tr("رجوع")}</button></div><p class="fmsg mu" role="status"></p><div class="fbody"></div>`;
+        frd.querySelector(".fback").onclick = () => frd.close();
+        const body = frd.querySelector(".fbody");
+        if (!auth) {
+          body.innerHTML = `<div class="card"><p>${lt("سجّل دخولك أول عشان تضيف أصحابك.", "Sign in first to add friends.")}</p><button type="button" class="main">${lt("الدخول للحساب", "Go to account")}</button></div>`;
+          body.querySelector("button").onclick = () => {
+            frd.close();
+            sg = "a";
+            tab = "s";
+            devOpen = false;
+            render();
+          };
+          return;
+        }
+        body.innerHTML =
+          (code
+            ? `<div class="card"><div class="mu">${lt("رمز دعوتك", "Your invite code")}</div><div class="big" dir="ltr">${esc(code)}</div><div class="row" style="justify-content:center"><button type="button" class="main fshare">${lt("أرسل الرمز", "Share code")}</button><button type="button" class="del fstop">${lt("أوقف المشاركة", "Stop sharing")}</button></div><p class="mu">${lt("أي أحد معه الرمز يشوف اسمك والستريك والمستوى فقط.", "Anyone with this code sees only your name, streak and level.")}</p></div>`
+            : `<div class="card"><p>${lt("سوّ رمز دعوة وأرسله لأصحابك. يشوفون اسمك والستريك والمستوى فقط.", "Create an invite code for your friends. They see only your name, streak and level.")}</p><button type="button" class="main fmake">${lt("سوّ رمز دعوة", "Create invite code")}</button></div>`) +
+          `<div class="card"><form class="fadd" style="justify-content:center"><input maxlength="8" dir="ltr" autocapitalize="characters" placeholder="${lt("رمز صاحبك", "Friend's code")}"><button class="main">${tr("إضافة")}</button></form></div><div class="flist"></div>`;
+        const make = body.querySelector(".fmake");
+        if (make)
+          make.onclick = async () => {
+            make.disabled = true;
+            const c = newCode();
+            try {
+              await publish(c, "?currentDocument.exists=false");
+              data.code = c;
+              save();
+              drawFriends();
+            } catch (e) {
+              make.disabled = false;
+              frMsg(frError());
+            }
+          };
+        const share = body.querySelector(".fshare");
+        if (share)
+          share.onclick = async () => {
+            const text = lt("ضيفني في تطبيق أهدافي، رمزي: ", "Add me on My Goals, my code: ") + code;
+            try {
+              if (navigator.share) await navigator.share({ text });
+              else {
+                await navigator.clipboard.writeText(text);
+                frMsg(lt("انسخ الرمز ✓", "Copied ✓"));
+              }
+            } catch (e) {}
+          };
+        const stop = body.querySelector(".fstop");
+        if (stop)
+          stop.onclick = async () => {
+            if (!stop.dataset.sure) {
+              stop.dataset.sure = 1;
+              stop.textContent = tr("اضغط للتأكيد");
+              return;
+            }
+            try {
+              clearTimeout(pubTimer);
+              await cardReq("DELETE", code);
+              data.code = "";
+              save();
+              drawFriends();
+            } catch (e) {
+              frMsg(frError());
+            }
+          };
+        body.querySelector(".fadd").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const c = e.target.querySelector("input").value.trim().toUpperCase();
+          if (!CODE_RE.test(c)) return frMsg(lt("الرمز 8 خانات.", "The code has 8 characters."));
+          if (c === data.code) return frMsg(lt("هذا رمزك أنت.", "That's your own code."));
+          if ((data.friends || []).includes(c)) return frMsg(lt("مضاف من قبل.", "Already added."));
+          try {
+            if (!(await cardReq("GET", c))) return frMsg(lt("ما لقينا هذا الرمز.", "Code not found."));
+          } catch (err) {
+            return frMsg(frError());
+          }
+          data.friends = [...(data.friends || []), c];
+          save();
+          e.target.reset();
+          frMsg("");
+          loadFriends();
+        });
+        if (code) publish().catch(() => frMsg(frError()));
+        loadFriends();
+      }
+      function openFriends() {
+        $("#drawer").close();
+        drawFriends();
+        frd.showModal();
+        history.pushState({ at, fr: 1 }, "");
+      }
+      addEventListener("popstate", (e) => {
+        if (frd.open && !e.state?.fr) frd.close();
+      });
+      frd.addEventListener("close", () => {
+        if (history.state?.fr) history.back();
+      });
+      $("#frbtn").onclick = $("#frmenu").onclick = openFriends;
+      const frRender = render;
+      render = function () {
+        frRender.apply(this, arguments);
+        $("#frmenu span").textContent = lt("الأصحاب", "Friends");
+        $("#frbtn").setAttribute("aria-label", lt("الأصحاب", "Friends"));
+        autoPublish();
       };
       render();
     </script>
