@@ -844,6 +844,87 @@
       .task:first-child { border-top: 0; }
       body[data-ct="l"] .card { --tx: #14211e; --mu: #4d5c57; color: var(--tx); }
       body[data-ct="d"] .card { --tx: #eef4f2; --mu: #b4c4bf; color: var(--tx); }
+      .xmap { position: relative; aspect-ratio: 1; max-width: 380px; margin: 12px auto; }
+      .xbig, .xmap .xb { position: absolute; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .xbig { left: 50%; top: 50%; width: 36%; background: var(--ac); color: var(--on, #fff); }
+      .xbig b { font-size: 1.9rem; }
+      .xbar { position: fixed; left: 12px; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 14; display: flex; gap: 10px; max-width: 420px; margin: 0 auto; }
+      #main:has(.xbar) { padding-bottom: 185px; }
+      .xbar { flex-wrap: wrap; }
+      .xbar button { flex: 1 1 28%; min-height: 46px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--tx); font-weight: 600; white-space: nowrap; }
+      .xbar button.xmain { border-color: var(--ac); background: var(--ac); color: var(--on, #fff); }
+      .xhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .xhead h3 { margin: 0; order: -1; }
+      .xhead { margin-bottom: 12px; }
+      .xrow { flex-wrap: nowrap; gap: 6px; }
+      .xrow input.grow { min-width: 0; }
+      .xrow input[type="color"] { flex: none; width: 44px; }
+      .xrow button { flex: none; padding-inline: 10px; }
+      body[data-sky], body[data-sky] .card { --tx: #eef1ff !important; --mu: #aab3d9 !important; --card: #17204d !important; --line: #ffffff24 !important; --bg: #0d1436 !important; --soft: #222d63 !important; color: var(--tx); }
+      #xsky { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; background: #0a1030; display: none; }
+      body[data-sky] #xsky { display: block; }
+      #xsky b { position: absolute; top: 12%; left: 100%; width: 110px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #fff, transparent); rotate: -30deg; opacity: 0; animation: xmeteor 7s ease-in infinite; }
+      @keyframes xmeteor { 0% { translate: 0 0; opacity: 0; } 2% { opacity: 1; } 16%, 100% { translate: -130vw 75vw; opacity: 0; } }
+      .xpan .xmap .xbig { width: var(--big); }
+      .xpan .xmap { margin: 0 auto; }
+      .xzoom { position: fixed; left: 12px; bottom: calc(132px + env(safe-area-inset-bottom, 0px)); z-index: 14; display: flex; flex-direction: column; gap: 8px; }
+      .xzoom button { width: 46px; height: 46px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--tx); font-size: 1.5rem; }
+      .xpan { overflow-x: auto; overscroll-behavior-x: contain; touch-action: none; cursor: grab; height: calc(100vh - 230px); min-height: 320px; margin: 0 -8px; scrollbar-width: none; }
+      .xpan .xmap { max-width: none; margin: 12px auto; overflow: clip; }
+      .xpan .xb b { font-size: 1rem; }
+      .xpan .xb small { font-size: 0.85rem; }
+      .xmap .xb { touch-action: none; }
+      body[data-sky] #main .card.group:not(.hide) { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; gap: 10px; align-items: start; padding: 0; background: none; border: 0 !important; box-shadow: none; }
+      body[data-sky] #main .group > :not(.task) { display: none; }
+      body[data-sky] #main .task:not(.hide) { display: flex; flex-direction: column; gap: 6px; min-width: 0; box-sizing: border-box; padding: 10px; border: 1.5px solid var(--bc); border-radius: 16px; background: var(--card); box-shadow: 0 0 9px color-mix(in srgb, var(--bc) 45%, transparent); }
+      body[data-sky] #main .task .line { gap: 5px; }
+      body[data-sky] #main .task .tname { flex-direction: column; align-items: flex-start; gap: 0; padding: 0; }
+      body[data-sky] #main .task .dots { width: 20px; }
+      .xdet { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; }
+      .xdet .xnewsub[data-ed] { font-size: 1.05rem; }
+      .xdet textarea, .xdet .xnewsub { width: 100%; min-width: 0; box-sizing: border-box; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 3px 0; min-height: 0; resize: vertical; }
+      .xdet .xedsub { align-self: flex-start; min-height: 30px; padding: 2px 8px; font-size: 0.78rem; }
+      .xsub { display: flex; align-items: center; gap: 4px; }
+      .xsub label { font-size: 1.05rem; min-height: 38px; flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; overflow-wrap: anywhere; }
+      .xsub input[type="checkbox"] { flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; accent-color: var(--bc); }
+      .xsub input:checked + span { text-decoration: line-through; color: var(--mu); }
+      .xsub button { flex: none; width: 26px; height: 26px; min-height: 0; padding: 0; border: 0; background: none; color: var(--mu); font-size: 1.1rem; }
+      .xmap.xhold .xorbit, .xmap.xhold .xb { animation-play-state: paused; }
+      @media (prefers-reduced-motion: reduce) { #xsky b { display: none; } }
+      #xsky i { position: absolute; border-radius: 50%; background: #fff; animation: xtwinkle ease-in-out infinite alternate; }
+      @keyframes xtwinkle { from { scale: 0.4; opacity: 0.35; } to { scale: 1.4; opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { #xsky i { animation: none; } }
+      .xring { position: absolute; inset: 13%; border: 1px solid #ffffff40; border-radius: 50%; pointer-events: none; }
+      .xbig { padding: 6px; animation: xbeat 2.4s ease-in-out infinite; }
+      .xmap .xbig { background: conic-gradient(var(--ac) var(--p), #ffffff30 0); }
+      .xbig > span { width: 100%; height: 100%; border-radius: 50%; background: #17204d; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      @keyframes xbeat { 12% { scale: 1.07; } 24% { scale: 1; } 36% { scale: 1.04; } 48% { scale: 1; } }
+      .xmap .xb.gold > .xin { background: #e8b923 !important; }
+      .xmap .xb.gold > .xin > span { background: #fff1bd; color: #4a3500; }
+      @media (prefers-reduced-motion: reduce) { .xbig { animation: none; } }
+      .xmap button.xbig { border: 0; cursor: pointer; }
+      .xmap .xbig { filter: drop-shadow(0 0 5px #fffa) drop-shadow(0 0 11px #fff6); }
+      .xorbit { position: absolute; inset: 0; pointer-events: none; animation: xspin var(--t, 60s) linear var(--d) infinite; }
+      .xmap .xorbit .xb { pointer-events: auto; transform: none; translate: -50% -50%; animation: xspin var(--t, 60s) linear var(--d) infinite reverse; }
+      .xmap:active .xorbit, .xmap:active .xb { animation-play-state: paused; }
+      [data-spin="off"] .xorbit, .xmap[data-spin="off"] .xorbit .xb { animation: none; }
+      #xypanel { position: fixed; left: 0; right: 0; margin: 0 auto; bottom: calc(132px + env(safe-area-inset-bottom, 0px)); z-index: 20; width: min(340px, calc(100vw - 32px)); box-shadow: 0 8px 30px #0005; }
+      #xypanel.hide { display: none; }
+      @keyframes xspin { to { rotate: 360deg; } }
+      @media (prefers-reduced-motion: reduce) { .xorbit, .xmap .xorbit .xb { animation: none; } }
+      .xb[data-shape="squircle"] > .xin, .xb[data-shape="squircle"] > .xin > span { border-radius: 28%; }
+      .xb[data-shape="drop"] > .xin, .xb[data-shape="drop"] > .xin > span { border-radius: 50% 8% 50% 50%; }
+      .xb[data-shape="hex"] > .xin, .xb[data-shape="hex"] > .xin > span { border-radius: 0; clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); }
+      .xb[data-shape="oct"] > .xin, .xb[data-shape="oct"] > .xin > span { border-radius: 0; clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
+      .xb[data-shape="flower"] > .xin, .xb[data-shape="flower"] > .xin > span { border-radius: 0; clip-path: polygon(50% 0, 66% 12%, 85% 15%, 88% 34%, 100% 50%, 88% 66%, 85% 85%, 66% 88%, 50% 100%, 34% 88%, 15% 85%, 12% 66%, 0 50%, 12% 34%, 15% 15%, 34% 12%); }
+      .xmap .xb[data-frame="thick"] > .xin { padding: 10px; }
+      .xb[data-frame="double"] > .xin > span { box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 5px var(--ac); }
+      .xb[data-frame="dashed"] > .xin > span { border: 2px dashed var(--ac); }
+      .xb[data-frame="gold"] > .xin > span { border: 4px solid #d4a017; }
+      .xmap .xb { border: 0; padding: 0; min-height: 0; background: none; }
+      .xin { width: 100%; height: 100%; border-radius: 50%; padding: 5px; box-sizing: border-box; }
+      .xin > span { width: 100%; height: 100%; border-radius: 50%; background: var(--card); color: var(--tx); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; line-height: 1.2; }
+      .xb b { font-size: 0.8rem; }
       #xbg, #xbg i { position: fixed; inset: 0; pointer-events: none; }
       #xbg { z-index: -1; }
       #ximg { background-size: cover; background-position: center; }
@@ -867,6 +948,15 @@
       .task.done .ttl { text-decoration: line-through; color: var(--mu); }
       .task .bar { height: 3px; margin: 0; }
       .task .more { flex-wrap: wrap; padding: 6px 0; }
+      /* مهام الفقاعات: شكل خاص غير عن اليومية */
+      body[data-sky] #main .group { background: none; border: 0 !important; box-shadow: none; padding: 0; }
+      body[data-sky] #main .group h3 { display: none; }
+      body[data-sky] #main .task { margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--bc); border-inline-start-width: 6px; border-radius: 26px; background: color-mix(in srgb, var(--bc) 14%, #111a40); color: #fff; box-shadow: 0 0 10px color-mix(in srgb, var(--bc) 45%, transparent); }
+      body[data-sky] #main .task .mu, body[data-sky] #main .task .dots { color: #c9d2f5; }
+      body[data-sky] #main .task .tick { border-color: var(--bc); }
+      body[data-sky]:not([data-tick="heart"]) #main .task.done .tick { background: var(--bc); color: #fff; }
+      body[data-sky] #main .task .bar { height: 8px; border-radius: 8px; margin: 4px 0 2px; background: #ffffff1f; }
+      body[data-sky] #main .task .bar i { background: var(--bc); border-radius: 8px; box-shadow: 0 0 8px var(--bc); }
       #stabs { flex-wrap: wrap; }
       .card.done { background: var(--soft); }
       .card.done .ttl { text-decoration: line-through; color: var(--mu); }
@@ -1744,6 +1834,12 @@
       const pct = (g, k) => Math.max(0, Math.min(100, Math.round((val(g, k) / g.target) * 100)));
       const avg = (t, k) => {
         const l = list(t, k);
+        if (t === "y" && l.length) {
+          const by = {};
+          l.forEach((g) => (by[g.cat] || (by[g.cat] = [])).push(pct(g, k)));
+          const each = Object.values(by).map((a) => a.reduce((x, y) => x + y, 0) / a.length);
+          return Math.round(each.reduce((x, y) => x + y, 0) / each.length);
+        }
         return l.length ? Math.round(l.reduce((a, g) => a + pct(g, k), 0) / l.length) : 0;
       };
       const esc = (s) =>
@@ -4250,6 +4346,529 @@
           document.body.append(s);
           s.animate([{ transform: "none" }, { transform: boom ? `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px)` : up ? "translateY(-115vh)" : `translateY(105vh) rotate(${Math.random() * 360}deg)`, opacity: boom ? 0 : 1 }], { duration: 1200 + Math.random() * 900, easing: "ease-in" }).onfinish = () => s.remove();
         }
+      };
+      render();
+          // ===== فقاعات المهام السنوية =====
+      let xsel = null,
+        xopen = false,
+        xedit = false,
+        xat = 0.5,
+        yat = 0.5,
+        xnew = false,
+        xburst = false,
+        xfrom = null,
+        xone = null;
+      // إعدادات خاصة بالسنوي: زر تحت على اليمين
+      document.body.insertAdjacentHTML("beforeend", '<div id="xypanel" class="card hide"></div>');
+      function paintY() {
+        const x = xo(),
+          sel = (k, label, list) =>
+            `<div class="row" style="justify-content:space-between"><label for="xy-${k}">${label}</label><select id="xy-${k}" data-y="${k}">${list.map(([v, a, e]) => `<option value="${v}" ${v === (x[k] || "") ? "selected" : ""}>${xl(a, e)}</option>`).join("")}</select></div>`;
+                $("#xypanel").innerHTML =
+          `<b>${xl("إعدادات المهام السنوية", "Yearly settings")}</b>` +
+          sel("bs", xl("شكل الفقاعات", "Bubble shape"), [["", "دائرة", "Circle"], ["squircle", "مربع ناعم", "Squircle"], ["hex", "سداسي", "Hexagon"], ["oct", "ثماني", "Octagon"], ["flower", "نجمة ثمانية", "Eight-point star"], ["drop", "قطرة", "Drop"]]) +
+          sel("bf", xl("الإطار", "Frame"), [["", "حلقة تقدم", "Progress ring"], ["thick", "عريض", "Thick"], ["double", "مزدوج", "Double"], ["dashed", "متقطع", "Dashed"], ["gold", "ذهبي", "Gold"]]) +
+          sel("spin", xl("الدوران", "Rotation"), [["", "بطيء", "Slow"], ["30", "أسرع", "Faster"], ["off", "واقف", "Off"]]) +
+          `<button type="button" data-yclose>${xl("إغلاق", "Close")}</button>`;
+      }
+      const lookBtn = (btn) =>
+        btn(xl("🎨 تعديل المظهر", "🎨 Edit look"), "", () => {
+          paintY();
+          $("#xypanel").classList.toggle("hide");
+        });
+      $("#xypanel").addEventListener("click", (e) => {
+        if (e.target.dataset.yclose !== undefined) $("#xypanel").classList.add("hide");
+      });
+      $("#xypanel").addEventListener("change", (e) => {
+        if (!e.target.dataset.y) return;
+        xo()[e.target.dataset.y] = e.target.value;
+        save();
+        render();
+      });
+      // مظهر خاص لكل فقاعة، وإذا ما اختير شي تاخذ المظهر العام
+      const lk = (c, k) => (xo().bl || {})[c]?.[k] ?? xo()[k] ?? "";
+      const glow = (c) => {
+        const size = +(lk(c, "gl") || 8),
+          col = lk(c, "gc") || "#ffffff";
+        return size ? `filter:drop-shadow(0 0 ${size / 2}px ${col}aa) drop-shadow(0 0 ${size}px ${col}66);` : "";
+      };
+      // بطاقة المهمة داخل الفقاعة: تفاصيل ومهام أصغر
+      const xsubed = new Set();
+      function xcard(el, k) {
+        const g = data.goals.find((x) => String(x.id) === el.dataset.id);
+        if (!g) return;
+        const d = document.createElement("div");
+        d.className = "xdet";
+        d.innerHTML = `<textarea rows="2" aria-label="${xl("تفاصيل المهمة", "Details")}">${esc(g.note || "")}</textarea>${(g.subs || []).map((x, i) => (xsubed.has(g.id) ? `<div class="xsub"><input class="xnewsub" data-ed="${i}" maxlength="80" value="${esc(x.t)}"><button type="button" data-rm="${i}" aria-label="${xl("حذف", "Delete")}">×</button></div>` : `<div class="xsub"><label><input type="checkbox" data-i="${i}" ${x.done ? "checked" : ""}><span>${esc(x.t)}</span></label></div>`)).join("")}${(g.subs || []).length ? `<button type="button" class="xedsub" data-edsub>${xsubed.has(g.id) ? xl("تم", "Done") : xl("✏️ عدّل المهام الصغيرة", "✏️ Edit subtasks")}</button>` : ""}<div class="xsub"><input class="xnewsub" maxlength="80" placeholder="${xl("مهمة أصغر", "Subtask")}"><button type="button" data-add aria-label="${xl("إضافة", "Add")}">+</button></div>`;
+        const commit = () => {
+          const subs = g.subs || [];
+          if (subs.length) g.prog[k] = Math.round((subs.filter((x) => x.done).length / subs.length) * g.target * 100) / 100;
+          save();
+          render();
+        };
+        const add = () => {
+          const t = d.querySelector(".xnewsub:not([data-ed])").value.trim();
+          if (!t) return;
+          (g.subs || (g.subs = [])).push({ t, done: false });
+          commit();
+          document.querySelector(`#main .task[data-id="${CSS.escape(el.dataset.id)}"] .xnewsub:not([data-ed])`)?.focus();
+        };
+        ["click", "pointerdown", "touchstart", "change", "input", "keydown"].forEach((n) => d.addEventListener(n, (e) => e.stopPropagation()));
+        d.addEventListener("input", (e) => {
+          if (e.target.dataset.ed !== undefined) {
+            g.subs[e.target.dataset.ed].t = e.target.value;
+            return save();
+          }
+          if (e.target.tagName !== "TEXTAREA") return;
+          g.note = e.target.value;
+          save();
+        });
+        d.addEventListener("change", (e) => {
+          if (e.target.type !== "checkbox") return;
+          g.subs[e.target.dataset.i].done = e.target.checked;
+          commit();
+        });
+        d.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && e.target.matches(".xnewsub:not([data-ed])")) add();
+        });
+        d.addEventListener("click", (e) => {
+          if (e.target.dataset.add !== undefined) add();
+          else if (e.target.dataset.edsub !== undefined) {
+            if (xsubed.delete(g.id)) g.subs = g.subs.filter((x) => x.t.trim());
+            else xsubed.add(g.id);
+            commit();
+          }
+          else if (e.target.dataset.rm !== undefined) {
+            g.subs.splice(e.target.dataset.rm, 1);
+            commit();
+          }
+        });
+        el.append(d);
+        if (!(g.subs || []).length) return;
+        // النسبة تنحسب من المهام الصغيرة، فعلامة الصح مقفلة لين تخلص كلها
+        el.querySelectorAll(".more [data-prog], .more [data-prog] ~ .mu").forEach((x) => x.classList.add("hide"));
+        if (g.subs.every((x) => x.done)) return;
+        const tick = el.querySelector(".tick");
+        tick.disabled = true;
+        tick.style.opacity = 0.35;
+        tick.title = xl("خلص المهام الصغيرة أول", "Finish the subtasks first");
+      }
+      function xpop(b) {
+        const r = b.getBoundingClientRect();
+        b.animate([{ scale: 1 }, { scale: 1.45 }, { scale: 0.7 }, { scale: 1 }], { duration: 700 });
+        for (let i = 0; i < 22; i++) {
+          const s = document.createElement("span"),
+            a = (i / 22) * 2 * Math.PI,
+            d = 50 + Math.random() * 60;
+          s.style.cssText = `position:fixed;left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;width:8px;height:8px;border-radius:2px;z-index:99;pointer-events:none;background:hsl(${i * 33},90%,60%)`;
+          document.body.append(s);
+          s.animate([{ translate: "0 0", opacity: 1 }, { translate: `${Math.cos(a) * d}px ${Math.sin(a) * d}px`, opacity: 0 }], { duration: 900, easing: "ease-out" }).onfinish = () => s.remove();
+        }
+      }
+      // سماء السنوي: نجوم بأحجام مختلفة تكبر وتصغر
+      const sky = document.createElement("div");
+      sky.id = "xsky";
+      sky.setAttribute("aria-hidden", "true");
+      for (let i = 0; i < 80; i++) {
+        const st = document.createElement("i"),
+          w = i % 11 === 0 ? 4 : 1 + Math.random() * 2;
+        st.style.cssText = `width:${w}px;height:${w}px;left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-duration:${1.5 + Math.random() * 3}s;animation-delay:-${Math.random() * 4}s`;
+        if (i % 8 === 0) {
+          const d = 6 + Math.random() * 7;
+          st.style.width = st.style.height = d * 1.8 + "px";
+          st.style.borderRadius = "0";
+          st.style.boxShadow = "none";
+          st.style.background = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 40 40"><radialGradient id="g"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><circle r="7" fill="url(#g)"/><path fill="#fff" d="M0-20C0 0 0 0 20 0C0 0 0 0 0 20C0 0 0 0-20 0C0 0 0 0 0-20Z"/></svg>`)}") center / contain no-repeat`;
+        }
+        sky.append(st);
+      }
+      const meteor = document.createElement("b");
+      sky.append(meteor);
+      document.body.append(sky);
+      const xrender2 = render;
+      render = function () {
+        xrender2.apply(this, arguments);
+        document.body.toggleAttribute("data-sky", tab === "y");
+        if (tab !== "y") {
+          $("#xypanel").classList.add("hide");
+          xsel = null;
+          xopen = xnew = xedit = false;
+          return;
+        }
+        const k = keyOf("y"),
+          l = list("y", k),
+          main = $("#main"),
+          mine = xo().yb || [],
+          names = [...new Set([...mine, ...l.map((g) => g.cat)])],
+          groups = [...main.querySelectorAll(".card.group, .sep")];
+        if (!names.includes(xsel)) xsel = null;
+        const box = document.createElement("div");
+        // السنوي: بدون السابق والتالي وشريط التقدم، يبقى نموذج المهمة فقط
+        [...main.children].forEach((c) => {
+          if (!c.matches(".group, .sep") && !c.querySelector("#form")) c.classList.add("hide");
+        });
+        if (adding || editing) xopen = true;
+        let xtools = null,
+          xpanel = null;
+        const btn = (text, cls, fn) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = cls;
+          b.textContent = text;
+          b.onclick = (e) => {
+            e.stopPropagation();
+            fn();
+          };
+          return b;
+        };
+        if (!xopen) {
+          // أول دخول: فقاعة السنة لحالها
+          groups.forEach((g) => g.classList.add("hide"));
+          box.className = "xmap";
+          box.innerHTML = `<button type="button" class="xbig" style="--p:${avg("y", k)}%"><span><b>${k}</b></span></button>`;
+          box.firstChild.onclick = (e) => {
+            e.stopPropagation();
+            xfrom = box.firstChild.getBoundingClientRect();
+            xopen = xburst = true;
+            main.classList.remove("enter");
+            render();
+          };
+          main.append(box);
+          return;
+        }
+        if (!xsel) {
+          const pal = ["#8e5bd0", "#d85a30", "#d4537e", "#378add", "#1d9e75", "#ba7517", "#639922", "#e24b4a"],
+            n = names.length,
+            size = Math.min(25, 220 / n),
+            most = Math.max(1, ...names.map((c) => l.filter((g) => g.cat === c).length)),
+            rings = Math.min(5, xo().rings || 1),
+            gapPx = 98 * ((xo().gap || 100) / 100),
+            px = Array.from({ length: rings }, (_, j) => 125 + j * Math.max(gapPx, 90)),
+            W = 2 * (px[rings - 1] + 58),
+            radii = px.map((r) => (r / W) * 100),
+            shrink = [1, 0.75, 0.62, 0.55, 0.5][rings - 1],
+            place = (c, i) => (xo().ro || {})[c] || { r: rings - 1, a: (i / n) * 2 * Math.PI - Math.PI / 2 };
+          box.dataset.rings = rings;
+          box.dataset.w = W;
+          box.style.setProperty("--big", (138 / W) * 100 + "%");
+          box.className = "xmap";
+          const spin = xo().spin || "", dur = spin === "30" ? 30 : 60;
+          box.dataset.spin = spin;
+          box.style.setProperty("--t", dur + "s");
+          box.style.setProperty("--d", -((Date.now() / 1000) % dur) + "s");
+          box.dataset.shape = xo().bs || "";
+          box.dataset.frame = xo().bf || "";
+          box.innerHTML =
+            `<div class="xbig" style="--p:${avg("y", k)}%"><span><b>${k}</b><small>${avg("y", k)}%</small></span></div>${radii.map((r) => `<div class="xring" style="inset:${50 - r}%"></div>`).join("")}<div class="xorbit">` +
+            names.map((c, i) => {
+              const a = l.filter((g) => g.cat === c),
+                d = a.filter((g) => pct(g, k) >= 100).length,
+                p = a.length ? Math.round(a.reduce((t, g) => t + Math.min(100, pct(g, k)), 0) / a.length) : 0,
+                col = (xo().cc || {})[c] || pal[i % pal.length],
+                at = place(c, i),
+                w = ((72 + (14 * a.length) / most) / W) * 100,
+                pos = `left:${50 + radii[Math.min(at.r, rings - 1)] * Math.cos(at.a)}%;top:${50 + radii[Math.min(at.r, rings - 1)] * Math.sin(at.a)}%`;
+              return `<button type="button" class="xb${p >= 100 ? " gold" : ""}" data-c="${esc(c)}" data-shape="${lk(c, "bs")}" data-frame="${lk(c, "bf")}" style="width:${w}%;${pos};${glow(c)}"><i class="xin" style="display:block;font-style:normal;background:conic-gradient(${col} ${p}%,${col}33 0)"><span><b>${esc(tr(c))}</b><small>${p}%</small></span></i></button>`;
+            }).join("") + "</div>";
+          box.querySelectorAll(".xb").forEach((b) => {
+            let from = null,
+              moved = false;
+            b.onpointerdown = (e) => {
+              from = [e.clientX, e.clientY];
+              moved = false;
+              b.setPointerCapture(e.pointerId);
+              box.classList.add("xhold");
+            };
+            b.onpointermove = (e) => {
+              if (!from || (!moved && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 10)) return;
+              moved = true;
+              const q = box.getBoundingClientRect(),
+                turn = ((parseFloat(getComputedStyle(box.querySelector(".xorbit")).rotate) || 0) * Math.PI) / 180,
+                dx = e.clientX - q.left - q.width / 2,
+                dy = e.clientY - q.top - q.height / 2,
+                a = Math.atan2(dy, dx) - turn,
+                dist = (Math.hypot(dx, dy) / q.width) * 100,
+                r = radii.reduce((best, v, j) => (Math.abs(v - dist) < Math.abs(radii[best] - dist) ? j : best), 0);
+              (xo().ro || (xo().ro = {}))[b.dataset.c] = { r, a };
+              [b].forEach((el) => {
+                el.style.left = 50 + radii[r] * Math.cos(a) + "%";
+                el.style.top = 50 + radii[r] * Math.sin(a) + "%";
+              });
+            };
+            b.onpointerup = b.onpointercancel = () => {
+              from = null;
+              box.classList.remove("xhold");
+              if (moved) save();
+            };
+            b.onclick = (e) => {
+            e.stopPropagation();
+            if (moved) return;
+            if (xedit) {
+              xone = b.dataset.c;
+              return render();
+            }
+            xsel = b.dataset.c;
+            render();
+            };
+          });
+          const bar2 = document.createElement("div");
+          bar2.className = "xbar";
+          bar2.append(btn(xl("✏️ عدّل", "✏️ Edit"), "", () => {
+            xedit = !xedit;
+            xone = null;
+            xnew = false;
+            render();
+          }));
+          if (xedit) {
+            const panel = document.createElement("div");
+            panel.className = "card";
+            panel.innerHTML = `<b>${xl("المدارات", "Orbits")}: ${rings} / 5</b><div class="row"></div>${rings > 1 ? `<div class="row"><label for="xgap">${xl("البعد بينها", "Spacing")}</label><input class="grow" type="range" id="xgap" min="92" max="160" value="${xo().gap || 100}"></div>` : ""}<b>${names.includes(xone) ? xl("تعديل الفقاعة", "Edit bubble") : xl("اضغط على الفقاعة اللي تبي تعدلها", "Tap the bubble you want to edit")}</b>`;
+            const setRings = (v) => {
+              xo().rings = Math.max(1, Math.min(5, v));
+              save();
+              render();
+            };
+            panel.querySelector(".row").append(btn(xl("+ مدار", "+ Orbit"), "", () => setRings(rings + 1)), btn(xl("− مدار", "− Orbit"), "", () => setRings(rings - 1)), lookBtn(btn));
+            panel.querySelector("#xgap")?.addEventListener("change", (e) => {
+              xo().gap = +e.target.value;
+              save();
+              render();
+            });
+            xpanel = panel;
+            names.forEach((c, i) => {
+              if (c !== xone) return;
+              const row = document.createElement("div");
+              row.className = "row xrow";
+              row.innerHTML = `<input class="grow" maxlength="20" value="${esc(tr(c))}"><input type="color" value="${(xo().cc || {})[c] || pal[i % pal.length]}">`;
+              const [name, color] = row.children,
+                fix = (to) => {
+                  const x = xo();
+                  l.filter((g) => g.cat === c).forEach((g) => (g.cat = to));
+                  x.yb = [...new Set((x.yb || []).map((v) => (v === c ? to : v)))];
+                };
+              let sure = false;
+              const del = btn(xl("حذف", "Delete"), "", () => {
+                const x = xo(),
+                  to = "عام",
+                  has = l.some((g) => g.cat === c);
+                if (has && c === to) return (del.textContent = xl("فيها مهام", "Has tasks"));
+                if (has && !sure) {
+                  sure = true;
+                  return (del.textContent = xl("المهام تنتقل لعام، أكد", "Tasks move to General, confirm"));
+                }
+                x.yb = (x.yb || []).filter((v) => v !== c);
+                if (has) fix(to);
+                xone = null;
+                save();
+                render();
+              });
+              row.append(btn(xl("حفظ", "Save"), "", () => {
+                const x = xo(),
+                  typed = name.value.trim(),
+                  to = !typed || typed === tr(c) ? c : typed;
+                (x.cc || (x.cc = {}))[to] = color.value;
+                if (to !== c) {
+                  data.cats = [...new Set(cats().map((v) => (v === c ? to : v)))];
+                  if (!data.cats.includes(to)) data.cats.push(to);
+                  data.goals.forEach((g) => g.cat === c && (g.cat = to));
+                  if (x.ro?.[c]) x.ro[to] = x.ro[c];
+                  if (x.bl?.[c]) x.bl[to] = x.bl[c];
+                  fix(to);
+                }
+                xone = to;
+                save();
+                paintX();
+                render();
+              }), del);
+              panel.append(row);
+              const pick = (k, label, opts) => {
+                const line = document.createElement("div");
+                line.className = "row";
+                line.style.justifyContent = "space-between";
+                line.innerHTML = `<span>${label}</span><span><select>${opts.map(([v, a, e]) => `<option value="${v}" ${v === (lk(c, k) || (k === "gl" ? "8" : "")) ? "selected" : ""}>${xl(a, e)}</option>`).join("")}</select></span>`;
+                line.querySelector("select").onchange = (e) => setLook(k, e.target.value);
+                panel.append(line);
+              };
+              const setLook = (k, v) => {
+                const all = xo().bl || (xo().bl = {});
+                (all[c] || (all[c] = {}))[k] = v;
+                save();
+                render();
+              };
+              pick("bs", xl("الشكل", "Shape"), [["", "دائرة", "Circle"], ["squircle", "مربع ناعم", "Squircle"], ["hex", "سداسي", "Hexagon"], ["oct", "ثماني", "Octagon"], ["flower", "نجمة ثمانية", "Eight-point star"], ["drop", "قطرة", "Drop"]]);
+              pick("bf", xl("الإطار", "Frame"), [["", "حلقة تقدم", "Progress ring"], ["thick", "عريض", "Thick"], ["double", "مزدوج", "Double"], ["dashed", "متقطع", "Dashed"], ["gold", "ذهبي", "Gold"]]);
+              pick("gl", xl("التوهج", "Glow"), [["0", "بدون", "Off"], ["5", "خفيف", "Soft"], ["8", "متوسط", "Medium"], ["18", "قوي", "Strong"]]);
+              const tint = document.createElement("div");
+              tint.className = "row";
+              tint.style.justifyContent = "space-between";
+              tint.innerHTML = `<span>${xl("لون التوهج", "Glow color")}</span><input type="color" value="${lk(c, "gc") || "#ffffff"}">`;
+              tint.querySelector("input").onchange = (e) => setLook("gc", e.target.value);
+              panel.append(tint);
+            });
+            panel.append(btn(xl("+ ضيف فقاعة", "+ Add bubble"), "", () => {
+              xnew = true;
+              xedit = false;
+              render();
+            }));
+            panel.append(btn(xl("تم", "Done"), "", () => {
+              xedit = false;
+              xone = null;
+              render();
+            }));
+          }
+          if (!xnew && !xedit) xtools = bar2;
+          if (xnew) {
+            box.className = "card";
+            box.innerHTML = `<b>${xl("فقاعة جديدة (تصنيف)", "New bubble (category)")}</b><div class="row"><input class="grow" id="xbname" maxlength="20" placeholder="${xl("اسم التصنيف", "Category name")}"></div><div class="row"><label for="xbcol">${xl("لون الفقاعة", "Bubble color")}</label><input type="color" id="xbcol" value="#1d9e75"></div><div class="row"></div>`;
+            box.lastChild.append(
+              btn(xl("إضافة", "Add"), "", () => {
+                const name = box.querySelector("#xbname").value.trim(),
+                  x = xo();
+                if (!name) return box.querySelector("#xbname").focus();
+                const same = cats().find((c) => c === name || tr(c) === name),
+                  c = same || name;
+                if (!same) data.cats = [...cats(), c];
+                x.yb = [...new Set([...mine, c])];
+                (x.cc || (x.cc = {}))[c] = box.querySelector("#xbcol").value;
+                xnew = false;
+                save();
+                paintX();
+                render();
+              }),
+              btn(xl("إلغاء", "Cancel"), "", () => {
+                xnew = false;
+                render();
+              }),
+            );
+          }
+          groups.forEach((g) => g.classList.add("hide"));
+          main.querySelectorAll(".card.mu").forEach((c) => c.classList.add("hide"));
+        } else {
+          box.innerHTML = `<button type="button">${xl("رجوع للفقاعات", "Back to bubbles")}</button>`;
+          box.firstChild.onclick = (e) => {
+            e.stopPropagation();
+            xsel = null;
+            render();
+          };
+          box.className = "xhead";
+          const tones = ["#8e5bd0", "#d85a30", "#d4537e", "#378add", "#1d9e75", "#ba7517", "#639922", "#e24b4a"];
+          main.style.setProperty("--bc", (xo().cc || {})[xsel] || tones[names.indexOf(xsel) % tones.length]);
+          const h = document.createElement("h3");
+          h.textContent = tr(xsel);
+          box.append(h);
+          xtools = document.createElement("div");
+          xtools.className = "xbar";
+          xtools.append(btn(xl("+ ضيف مهمة", "+ Add task"), "xmain", () => {
+            adding = true;
+            editing = null;
+            render();
+            const sel = $('#main select[name="cat"]');
+            if (sel) {
+              sel.value = xsel;
+              dropdowns();
+            }
+          }), lookBtn(btn));
+          const ids = new Set(l.filter((g) => g.cat === xsel).map((g) => String(g.id)));
+          main.querySelectorAll(".task[data-id]").forEach((t) => t.classList.toggle("hide", !ids.has(t.dataset.id)));
+          groups.forEach((g) => g.classList.toggle("hide", g.classList.contains("sep") ? !main.querySelector(".task.done:not(.hide)") : !g.querySelector(".task:not(.hide)")));
+        }
+        if (xedit)
+          box.querySelectorAll(".xorbit .xb").forEach((b) => {
+            if (b.dataset.c === xone) b.style.scale = "1.15";
+          });
+        if (xsel) {
+          main.style.setProperty("--bc", (xo().cc || {})[xsel] || ["#8e5bd0", "#d85a30", "#d4537e", "#378add", "#1d9e75", "#ba7517", "#639922", "#e24b4a"][names.indexOf(xsel) % 8]);
+          main.querySelectorAll(".task[data-id]:not(.hide)").forEach((t) => xcard(t, k));
+        }
+        if (groups[0]) groups[0].before(box);
+        else main.append(box);
+        if (xsel && !l.some((g) => g.cat === xsel)) {
+          main.querySelectorAll(".card.mu").forEach((c) => c.classList.add("hide"));
+          const empty = document.createElement("div");
+          empty.className = "card mu";
+          empty.style.textAlign = "center";
+          empty.textContent = xl("ما فيه مهام، ضيف أول مهمة", "No tasks yet, add your first one");
+          box.after(empty);
+        }
+        if (xpanel) box.after(xpanel);
+        if (xtools) box.after(xtools);
+        if (xpanel) dropdowns();
+        const burst = xburst && !calm();
+        xburst = false;
+        if (box.classList.contains("xmap")) {
+          const pan = document.createElement("div");
+          pan.className = "xpan";
+          pan.dir = "ltr";
+          box.before(pan);
+          pan.append(box);
+          box.style.width = (box.dataset.w * (xo().zm || 100)) / 100 + "px";
+          if (xedit) pan.style.height = "45vh";
+          let drag = null;
+          pan.onpointerdown = (e) => {
+            if (e.target.closest("button")) return;
+            drag = [e.clientX, pan.scrollLeft, e.clientY, pan.scrollTop];
+            pan.setPointerCapture(e.pointerId);
+          };
+          pan.onpointermove = (e) => {
+            if (!drag) return;
+            pan.scrollLeft = drag[1] - (e.clientX - drag[0]);
+            pan.scrollTop = drag[3] - (e.clientY - drag[2]);
+          };
+          pan.onpointerup = pan.onpointercancel = () => (drag = null);
+          // تقريب وتبعيد
+          const zoom = document.createElement("div");
+          zoom.className = "xzoom";
+          const setZoom = (d) => {
+            xo().zm = Math.max(25, Math.min(200, (xo().zm || 100) + d));
+            save();
+            render();
+          };
+          const plus = btn("+", "", () => setZoom(25)),
+            minus = btn("−", "", () => setZoom(-25));
+          plus.setAttribute("aria-label", xl("تقريب", "Zoom in"));
+          minus.setAttribute("aria-label", xl("تبعيد", "Zoom out"));
+          zoom.append(plus, minus);
+          if (!xedit) main.append(zoom);
+          pan.scrollLeft = (pan.scrollWidth - pan.clientWidth) * xat;
+          pan.scrollTop = (pan.scrollHeight - pan.clientHeight) * yat;
+          pan.onscroll = () => {
+            const room = pan.scrollWidth - pan.clientWidth;
+            if (room > 0) xat = pan.scrollLeft / room;
+            const tall = pan.scrollHeight - pan.clientHeight;
+            if (tall > 0) yat = pan.scrollTop / tall;
+          };
+          // السحب هنا يحرك الخريطة، ما يغير الصفحة
+          pan.ontouchstart = (e) => e.stopPropagation();
+        }
+        // انتقال ناعم من فقاعة السنة لحالها إلى الخريطة
+        const big = box.querySelector(".xbig");
+        if (burst && big && xfrom) {
+          const to = big.getBoundingClientRect(),
+            ease = "cubic-bezier(.22,1,.36,1)",
+            dx = xfrom.left + xfrom.width / 2 - to.left - to.width / 2,
+            dy = xfrom.top + xfrom.height / 2 - to.top - to.height / 2;
+          big.animate([{ transform: `translate(${dx}px,${dy}px) scale(${xfrom.width / to.width})` }, { transform: "none" }], { duration: 900, easing: ease });
+          [...box.querySelectorAll(".xring, .xbig small"), ...main.querySelectorAll(".xbar, .xzoom")].forEach((el) =>
+            el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: 150, easing: "ease-out", fill: "backwards" }),
+          );
+          box.querySelectorAll(".xorbit .xb").forEach((b, i) =>
+            b.animate([{ left: "50%", top: "50%", scale: 0.2, opacity: 0 }, { left: b.style.left, top: b.style.top, scale: 1, opacity: 1 }], { duration: 1000, delay: 100 + i * 80, easing: ease, fill: "backwards" }),
+          );
+        }
+        const popped = xo().pop || (xo().pop = {});
+        box.querySelectorAll(".xorbit .xb").forEach((b) => {
+          const id = k + "|" + b.dataset.c;
+          if (!b.classList.contains("gold")) {
+            if (popped[id]) {
+              delete popped[id];
+              save();
+            }
+          } else if (!popped[id]) {
+            popped[id] = 1;
+            save();
+            if (!calm()) setTimeout(() => b.isConnected && xpop(b), burst ? 1200 : 0);
+          }
+        });
       };
       render();
     </script>
